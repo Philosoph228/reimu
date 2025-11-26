@@ -1,0 +1,88 @@
+#include "precomp.hpp"
+
+#include <gfx/GfxWin32.hpp>   // Using DrawBitmapOnDC
+#include <gfx/ui/EnvBase.hpp> // Using EnvBase
+
+#include "MyGfxApp/MyGfxApp.hpp"
+#include "win32/Window.h"
+#include "win32glue.hpp"
+
+// Win32CanvasHost
+Win32CanvasHost::Win32CanvasHost(HWND hwnd) : m_hwnd(hwnd) {
+}
+
+void Win32CanvasHost::InvalidateRegion(const gfx::math::Rect& r) {
+    ::InvalidateRect(m_hwnd, nullptr, TRUE);
+}
+void Win32CanvasHost::PaintNow() {
+    ::InvalidateRect(m_hwnd, nullptr, TRUE);
+}
+
+// GfxHostWnd
+void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {
+}
+
+void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
+    wcex.hCursor = ::LoadCursor(nullptr, IDC_ARROW);
+    wcex.lpszClassName = L"MainWindowClass";
+}
+
+void GfxHostWnd::OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) {
+    m_gfxApp = std::make_shared<MyGfxApp>();
+    m_canvasHost = std::make_shared<Win32CanvasHost>(hwnd);
+    gfx::ui::EnvBase::SetCanvasHost(m_canvasHost.get());
+}
+
+BOOL GfxHostWnd::OnDestroy() {
+    ::PostQuitMessage(0);
+    return TRUE;
+}
+
+void GfxHostWnd::OnMouseMove(int x, int y, UINT keyFlags) {
+    gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Move, x, y);
+}
+
+void GfxHostWnd::OnLButtonDown(int x, int y, UINT keyFlags) {
+    gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Down, x, y);
+}
+
+void GfxHostWnd::OnLButtonUp(int x, int y, UINT keyFlags) {
+    gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Up, x, y);
+}
+
+void GfxHostWnd::OnPaint(HDC hdc, PPAINTSTRUCT pps) {
+    RECT rcClient{};
+    GetClientRect(&rcClient);
+
+    gfx::Bitmap bitmap(rcClient.right, rcClient.bottom, gfx::Bitmap::Depth::Bpp32);
+
+    gfx::GraphicsContext gc{};
+    gc.SelectBitmap(bitmap);
+    gc.SetColor(0x2270a0FF);
+    gc.DrawRectangle(0, 0, rcClient.right, rcClient.bottom, true);
+
+    gc.SetColor(0x000000FF);
+
+    gfx::ui::EnvBase::Draw(gc);
+
+    gfx::DrawBitmapOnDC(hdc, bitmap);
+}
+
+LRESULT GfxHostWnd::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) {
+    switch (message) {
+    case WM_MOUSEMOVE:
+        OnMouseMove(static_cast<int>(static_cast<short>(LOWORD(lParam))),
+            static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
+        return 0;
+    case WM_LBUTTONDOWN:
+        OnLButtonDown(static_cast<int>(static_cast<short>(LOWORD(lParam))),
+            static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
+        return 0;
+    case WM_LBUTTONUP:
+        OnLButtonUp(static_cast<int>(static_cast<short>(LOWORD(lParam))),
+            static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
+        return 0;
+    }
+
+    return DefaultWndProc(hWnd, message, wParam, lParam);
+}

@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="gfx/gfx.vcxproj" Id="00079b85-7f54-4470-8c7d-031a42407d64" />
+</Solution>

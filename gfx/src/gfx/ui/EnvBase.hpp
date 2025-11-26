@@ -1,0 +1,58 @@
+#pragma once
+
+#include <gfx/ui/WidgetBase.hpp>
+#include <gfx/ui/WidgetRegistry.hpp>
+
+class gfx::GraphicsContext;
+
+namespace gfx {
+namespace ui {
+
+class CanvasHost;
+class WidgetImpl;
+
+class EnvBase {
+public:
+    EnvBase() = default;
+    virtual ~EnvBase() = default;
+
+    static void SetCanvasHost(CanvasHost* pCanvasHost);
+    static CanvasHost* GetCanvasHost();
+    static bool SetCapture(WidgetImpl* pWidget);
+    static void ReleaseCapture();
+    static void Draw(gfx::GraphicsContext& gc);
+    static void FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
+    static void InvalidateWidget(WidgetImpl* pInternalWidget);
+    static bool IsWidgetValid(WidgetImpl* pInternalWidget);
+    static WidgetImpl* CreateWidget(WidgetProc pWidgetProc, std::string text, unsigned int style, int x, int y, int cx,
+        int cy, WidgetImpl* parent);
+    static void DestroyWidget(WidgetImpl* pInternalWidget);
+    static int DefWidgetProc(WidgetImpl* pInternalWidget, WidgetMessage message, void* wParam, void* lParam);
+    static int SendMessage(WidgetImpl* pInternalWidget, WidgetMessage message, void* wParam, void* lParam);
+    static void ShowWidget(WidgetImpl* pInternalWidget, bool fVisible);
+    static WidgetImpl* GetParent(WidgetImpl* pInternalWidget);
+    static void SetParent(WidgetImpl* pInternalWidget, WidgetImpl* pParent);
+    static bool GetWidgetRect(WidgetImpl* pInternalWidget, gfx::math::Rect& rc);
+    static bool GetClientRect(WidgetImpl* pInternalWidget, gfx::math::Rect& rc);
+    // Set widget position relative to it's parent
+    static void SetWidgetPos(WidgetImpl* pInternalWidget, int x, int y);
+    // Set widget position relative to it's parent
+    static void SetWidgetSize(WidgetImpl* pInternalWidget, int width, int height);
+    static bool ScreenToClient(WidgetImpl* pInternalWidget, gfx::math::Point& ptScreen);
+    static bool ClientToScreen(WidgetImpl* pInternalWidget, gfx::math::Point& ptClient);
+    static unsigned long GetWidgetStyle(WidgetImpl* pInternalWidget);
+    static void SetWidgetStyle(WidgetImpl* pInternalWidget, unsigned long newStyle);
+    static std::string GetWidgetText(WidgetImpl* pInternalWidget);
+    static void SetWidgetText(WidgetImpl* pInternalWidget, std::string newText);
+
+private:
+    static std::vector<std::shared_ptr<WidgetImpl>> m_topLevelWidgets;
+    static WidgetRegistry m_widgetRegistry;
+    static CanvasHost* s_pCanvasHost;
+    static std::weak_ptr<WidgetImpl> s_pCurrentCapture;
+};
+
+} // namespace ui
+} // namespace gfx
+
+#include <gfx/ui/EnvBase.inl>

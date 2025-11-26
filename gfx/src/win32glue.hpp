@@ -1,0 +1,36 @@
+#pragma once
+
+// Win32CanvasHost
+class Win32CanvasHost : public gfx::ui::CanvasHost {
+public:
+    Win32CanvasHost(HWND hwnd);
+
+public:
+    void InvalidateRegion(const gfx::math::Rect& r) override;
+    void PaintNow() override;
+
+private:
+    HWND m_hwnd{nullptr};
+};
+
+// GfxHostWnd
+class GfxHostWnd : public Window {
+public:
+    GfxHostWnd() = default;
+    virtual ~GfxHostWnd() override = default;
+
+protected:
+    void PreCreate(CREATESTRUCT& cs) override;
+    void PreRegisterClass(WNDCLASSEX& wcex) override;
+    void OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) override;
+    BOOL OnDestroy() override;
+    void OnMouseMove(int x, int y, UINT keyFlags);
+    void OnLButtonDown(int x, int y, UINT keyFlags);
+    void OnLButtonUp(int x, int y, UINT keyFlags);
+    void OnPaint(HDC hdc, PPAINTSTRUCT pps) override;
+    LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
+
+private:
+    std::shared_ptr<MyGfxApp> m_gfxApp;
+    std::shared_ptr<Win32CanvasHost> m_canvasHost;
+};
