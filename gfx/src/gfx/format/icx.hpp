@@ -62,8 +62,9 @@ IcxDecoder::IcxDecoder(const fs::path& path) {
     m_sizeBuf = size;
 }
 
-IcxDecoder::IcxDecoder(std::unique_ptr<uint8_t[]> fileBuf, size_t sizeBuf) :
-    m_fileBuf(std::move(fileBuf)), m_sizeBuf(sizeBuf) {
+IcxDecoder::IcxDecoder(std::unique_ptr<uint8_t[]> fileBuf, size_t sizeBuf)
+    : m_fileBuf(std::move(fileBuf))
+    , m_sizeBuf(sizeBuf) {
     if (!m_fileBuf) {
         m_sizeBuf = 0;
     }

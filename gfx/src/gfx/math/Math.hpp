@@ -16,14 +16,21 @@ struct Size : public Vec2<T> {
     T& width;
     T& height;
 
-    Size() : width(this->x), height(this->y) {
-    }
-    Size(T w, T h) : Vec2<T>{w, h}, width(this->x), height(this->y) {
-    }
-    Size(const Size& other) : Vec2<T>(other), width(this->x), height(this->y) {
-    }
-    Size(Size&& other) noexcept : Vec2<T>(std::move(other)), width(this->x), height(this->y) {
-    }
+    Size()
+        : width(this->x)
+        , height(this->y) {}
+    Size(T w, T h)
+        : Vec2<T>{w, h}
+        , width(this->x)
+        , height(this->y) {}
+    Size(const Size& other)
+        : Vec2<T>(other)
+        , width(this->x)
+        , height(this->y) {}
+    Size(Size&& other) noexcept
+        : Vec2<T>(std::move(other))
+        , width(this->x)
+        , height(this->y) {}
     Size& operator=(const Size& other) {
         Vec2<T>::operator=(other); // copy x,y
         width = this->x;

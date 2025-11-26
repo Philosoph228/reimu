@@ -22,12 +22,14 @@ public:
 protected:
     void PreCreate(CREATESTRUCT& cs) override;
     void PreRegisterClass(WNDCLASSEX& wcex) override;
+
     void OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) override;
     BOOL OnDestroy() override;
-    void OnMouseMove(int x, int y, UINT keyFlags);
     void OnLButtonDown(int x, int y, UINT keyFlags);
     void OnLButtonUp(int x, int y, UINT keyFlags);
+    void OnMouseMove(int x, int y, UINT keyFlags);
     void OnPaint(HDC hdc, PPAINTSTRUCT pps) override;
+
     LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
 private:

@@ -8,8 +8,8 @@
 #include "win32glue.hpp"
 
 // Win32CanvasHost
-Win32CanvasHost::Win32CanvasHost(HWND hwnd) : m_hwnd(hwnd) {
-}
+Win32CanvasHost::Win32CanvasHost(HWND hwnd)
+    : m_hwnd(hwnd) {}
 
 void Win32CanvasHost::InvalidateRegion(const gfx::math::Rect& r) {
     ::InvalidateRect(m_hwnd, nullptr, TRUE);
@@ -19,8 +19,7 @@ void Win32CanvasHost::PaintNow() {
 }
 
 // GfxHostWnd
-void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {
-}
+void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {}
 
 void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
     wcex.hCursor = ::LoadCursor(nullptr, IDC_ARROW);

@@ -46,16 +46,12 @@ GFX_INLINE void Widget::SetHandle(WidgetImpl* pInternalWidget) {
 GFX_INLINE void Widget::PreCreate(WidgetCreateStruct& wcs) {
     wcs.style = WidgetStyle::ClientEdge;
     wcs.text = "Sample widget";
-};
+}
 
-GFX_INLINE void Widget::OnCreate() {
-}
-GFX_INLINE void Widget::OnDestroy() {
-}
-GFX_INLINE void Widget::OnCommand(void* wParam, void* lParam) {
-}
-GFX_INLINE void Widget::OnSize(int newWidth, int newHeight) {
-}
+GFX_INLINE void Widget::OnCreate() {}
+GFX_INLINE void Widget::OnDestroy() {}
+GFX_INLINE void Widget::OnCommand(void* wParam, void* lParam) {}
+GFX_INLINE void Widget::OnSize(int newWidth, int newHeight) {}
 
 // Constants tuned to emulate Windows 2000 Classic look.
 static constexpr int WIN2K_OUTER_BORDER = 3;    // left/right/bottom outer frame for overlapped
@@ -288,18 +284,12 @@ GFX_INLINE void Widget::OnPaint(gfx::GraphicsContext& gc) {
     gc.SetColor(prevColor);
 }
 
-GFX_INLINE void Widget::OnNcMouseMove(int xLocal, int yLocal) {
-}
-GFX_INLINE void Widget::OnNcMouseUp(int xLocal, int yLocal) {
-}
-GFX_INLINE void Widget::OnNcMouseDown(int xLocal, int yLocal) {
-}
-GFX_INLINE void Widget::OnMouseMove(int xLocal, int yLocal) {
-}
-GFX_INLINE void Widget::OnMouseUp(int xLocal, int yLocal) {
-}
-GFX_INLINE void Widget::OnMouseDown(int xLocal, int yLocal) {
-}
+GFX_INLINE void Widget::OnNcMouseMove(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnNcMouseUp(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnNcMouseDown(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnMouseMove(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnMouseUp(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnMouseDown(int xLocal, int yLocal) {}
 
 GFX_INLINE void Widget::Invalidate() {
     EnvBase::InvalidateWidget(m_hwnd);

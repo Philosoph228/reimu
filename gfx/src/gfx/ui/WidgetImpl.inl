@@ -6,7 +6,10 @@
 namespace gfx {
 namespace ui {
 
-GFX_INLINE WidgetImpl::WidgetImpl() : m_rcWindow{}, m_rcClient{}, m_widgetProc{} {
+GFX_INLINE WidgetImpl::WidgetImpl()
+    : m_rcWindow{}
+    , m_rcClient{}
+    , m_widgetProc{} {
     m_parent.reset();
 }
 
