@@ -35,9 +35,9 @@ GFX_INLINE void EnvBase::ReleaseCapture() {
     s_pCurrentCapture.reset();
 }
 
-GFX_INLINE void EnvBase::Draw(gfx::GraphicsContext& gc) {
+GFX_INLINE void EnvBase::Draw(gfx::GraphicsContext& gc, Region updateRegion) {
     for (const auto& widget : m_topLevelWidgets) {
-        widget->Draw(gc);
+        widget->Draw(gc, updateRegion);
     }
 }
 
@@ -50,7 +50,7 @@ GFX_INLINE void EnvBase::FireMouseEvent(InternalMouseEventType type, int xScreen
     for (auto it = m_topLevelWidgets.rbegin(); it != m_topLevelWidgets.rend(); ++it) {
         WidgetImpl* topLevel = it->get();
 
-        if (!topLevel->m_rcWindow.IsPointIn({xScreen, yScreen})) {
+        if (!topLevel->m_rcWidget.IsPointIn({xScreen, yScreen})) {
             continue;
         }
 
@@ -210,7 +210,7 @@ GFX_INLINE bool EnvBase::GetWidgetRect(WidgetImpl* pInternalWidget, gfx::math::R
     }
 
     auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
-    rc = shWidget->m_rcWindow;
+    rc = shWidget->m_rcWidget;
     return true;
 }
 
@@ -243,7 +243,7 @@ GFX_INLINE void EnvBase::SetWidgetSize(WidgetImpl* pInternalWidget, int width, i
 
     auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
 
-    gfx::math::SizeI size = shWidget->m_rcWindow.Size();
+    gfx::math::SizeI size = shWidget->m_rcWidget.Size();
 
     size.x += width;
     size.y += height;

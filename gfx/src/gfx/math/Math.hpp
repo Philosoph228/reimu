@@ -3,12 +3,18 @@
 namespace gfx {
 namespace math {
 
+struct Rect;
+
 template<typename T>
 struct Vec2 {
     T x;
     T y;
     void Translate(const Vec2<T>& other);
     void Translate(T xOffset, T yOffset);
+
+    Vec2 operator-() {
+        return Vec2{-x, -y};
+    }
 };
 
 template<typename T = int>
@@ -44,6 +50,8 @@ struct Size : public Vec2<T> {
         height = this->y;
         return *this;
     }
+
+    [[nodiscard]] Rect ToRect() const;
 };
 
 using SizeF = Size<float>;
@@ -58,11 +66,23 @@ struct Rect {
     void Translate(const Vec2<int>& vec2);
     void Translate(int x, int y);
 
-    int Width() const;
-    int Height() const;
-    SizeI Size() const;
-    bool IsPointIn(int x, int y) const;
-    bool IsPointIn(Point pt) const;
+    [[nodiscard]] int Width() const;
+    [[nodiscard]] int Height() const;
+    [[nodiscard]] SizeI Size() const;
+    [[nodiscard]] bool IsPointIn(int x, int y) const;
+    [[nodiscard]] bool IsPointIn(Point pt) const;
+    [[nodiscard]] Point TopLeft() const {
+        return Point{x1, y1};
+    }
+    [[nodiscard]] Point TopRight() const {
+        return Point{x2, y1};
+    }
+    [[nodiscard]] Point BottomRight() const {
+        return Point{x2, y2};
+    }
+    [[nodiscard]] Point BottomLeft() const {
+        return Point{x1, y2};
+    }
 
     int x1;
     int y1;

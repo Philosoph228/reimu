@@ -14,6 +14,7 @@
 #include <type_traits>
 #include <unordered_set>
 #include <vector>
+#include <functional>
 
 #include <filesystem>
 #include <fstream>

@@ -6,6 +6,31 @@ namespace gfx {
 
 class Bitmap;
 
+struct Region {
+    static Region FromRect(math::Rect rc) {
+        Region rgn{};
+        rgn.UnionRect(rc);
+        return rgn;
+    }
+
+    Region() = default;
+
+    [[nodiscard]] bool IsPointIn(const math::Point pt) const {
+        return std::ranges::any_of(rects, [&](const math::Rect& rc) { return rc.IsPointIn(pt); });
+    }
+
+    void ExcludeRect(math::Rect rc) {
+        // TODO
+    }
+
+    void UnionRect(math::Rect rc) {
+        // TODO
+        rects.push_back(rc);
+    }
+
+    std::vector<math::Rect> rects;
+};
+
 class GraphicsContext {
 public:
     GraphicsContext() = default;

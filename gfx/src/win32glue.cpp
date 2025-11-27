@@ -62,7 +62,9 @@ void GfxHostWnd::OnPaint(HDC hdc, PPAINTSTRUCT pps) {
 
     gc.SetColor(0x000000FF);
 
-    gfx::ui::EnvBase::Draw(gc);
+    // TODO: IDK for now how to pass host's GDI update region to gfx
+    gfx::Region updateRegion = gfx::Region::FromRect(bitmap.GetSize().ToRect());
+    gfx::ui::EnvBase::Draw(gc, updateRegion);
 
     gfx::DrawBitmapOnDC(hdc, bitmap);
 }

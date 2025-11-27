@@ -20,7 +20,7 @@ public:
     static CanvasHost* GetCanvasHost();
     static bool SetCapture(WidgetImpl* pWidget);
     static void ReleaseCapture();
-    static void Draw(gfx::GraphicsContext& gc);
+    static void Draw(gfx::GraphicsContext& gc, Region updateRegion);
     static void FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
     static void InvalidateWidget(WidgetImpl* pInternalWidget);
     static bool IsWidgetValid(WidgetImpl* pInternalWidget);

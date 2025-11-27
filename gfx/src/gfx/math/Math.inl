@@ -13,6 +13,14 @@ GFX_INLINE void Vec2<T>::Translate(T xOffset, T yOffset) {
     y += yOffset;
 }
 
+template<typename T>
+GFX_INLINE Rect Size<T>::ToRect() const {
+    Rect rc{};
+    rc.x2 = width;
+    rc.y2 = height;
+    return rc;
+}
+
 GFX_INLINE Rect Rect::FromPosSize(int x, int y, int width, int height) {
     Rect rc;
     rc.x1 = x;

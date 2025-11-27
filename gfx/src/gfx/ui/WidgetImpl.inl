@@ -1,5 +1,6 @@
 #pragma once
 
+#include "WidgetImpl.hpp"
 #include <gfx/GraphicsContext.hpp>
 #include <gfx/ui/Utils.hpp> // Using GfxMakeLParam
 
@@ -7,15 +8,13 @@ namespace gfx {
 namespace ui {
 
 GFX_INLINE WidgetImpl::WidgetImpl()
-    : m_rcWindow{}
-    , m_rcClient{}
-    , m_widgetProc{} {
-    m_parent.reset();
-}
+    : m_widgetProc{}
+    , m_rcWidget{}
+    , m_rcClient{} {}
 
 // Translate this widget and all children by dx, dy
 GFX_INLINE void WidgetImpl::Translate(int dx, int dy) {
-    m_rcWindow.Translate(dx, dy); // move this widget
+    m_rcWidget.Translate(dx, dy); // move this widget
     RecalcClientRect();
 
     // RecalcClientRect();
@@ -29,23 +28,68 @@ GFX_INLINE void WidgetImpl::Translate(int dx, int dy) {
 
 GFX_INLINE int WidgetImpl::CallMessage(WidgetMessage message, void* wParam, void* lParam) {
     // ASSERT(m_widgetProc);
+    int userResult = 0;
     if (m_widgetProc) {
-        return m_widgetProc(this, message, wParam, lParam);
+        userResult = m_widgetProc(this, message, wParam, lParam);
+
+        switch (message) {
+            using enum WidgetMessage;
+
+        case NcPaint: {
+            const auto rc = ScreenToWidget(m_rcWidget);
+            GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
+            uint32_t prevColor = gc.GetColor();
+            gc.SetColor(0x0000FFFF);
+            gc.DrawRectangle(rc, false);
+            gc.SetColor(prevColor);
+        } break;
+
+        case Paint: {
+            const auto rc = ScreenToClient(m_rcClient);
+            GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
+            uint32_t prevColor = gc.GetColor();
+            gc.SetColor(0xFF0000FF);
+            gc.DrawRectangle(rc, false);
+            gc.SetColor(prevColor);
+        } break;
+        }
+
+        return userResult;
+    }
+
+    return DefWidgetProc(this, message, wParam, lParam);
+}
+
+GFX_INLINE int WidgetImpl::DefWidgetProc(WidgetImpl* pWidgetImpl, WidgetMessage message, void* wParam, void* lParam) {
+    return 0;
+}
+
+GFX_INLINE void WidgetImpl::Draw(GraphicsContext& gc, Region updateRegion) {
+    // Update client layout first
+    RecalcClientRect();
+
+    // Call user to draw the non-client area
+    gc.SetOffset(m_rcWidget.TopLeft());
+    CallMessage(WidgetMessage::NcPaint, &gc, nullptr);
+
+    // Call user to draw the client area
+    gc.SetOffset(m_rcClient.TopLeft());
+    CallMessage(WidgetMessage::Paint, &gc, nullptr);
+
+    // Request children redraw
+    for (const auto& child : m_children) {
+        child->Draw(gc, updateRegion);
     }
 }
 
-GFX_INLINE void WidgetImpl::Draw(gfx::GraphicsContext& gc) {
-
-    gc.SetOffset(m_rcWindow.x1, m_rcWindow.y1);
-    CallMessage(WidgetMessage::NcPaint, reinterpret_cast<void*>(&gc), nullptr);
-    RecalcClientRect();
-
-    gc.SetOffset(m_rcClient.x1, m_rcClient.y1);
-    CallMessage(WidgetMessage::Paint, reinterpret_cast<void*>(&gc), nullptr);
-
-    for (const auto& child : m_children) {
-        child->Draw(gc);
+GFX_INLINE std::shared_ptr<WidgetImpl> WidgetImpl::GetParent() const {
+    // Parent is weak_ptr. If parent present, return locked shared_ptr
+    // in other case return nullptr, which means that widget is orphan
+    if (auto p = m_parent.lock()) {
+        return p;
     }
+
+    return nullptr;
 }
 
 GFX_INLINE void WidgetImpl::SetParent(std::shared_ptr<WidgetImpl> newParent) {
@@ -78,7 +122,7 @@ GFX_INLINE void WidgetImpl::AddChild(const std::shared_ptr<WidgetImpl>& child) {
 }
 
 GFX_INLINE void WidgetImpl::RemoveChild(const std::shared_ptr<WidgetImpl>& child) {
-    m_children.erase(std::remove(m_children.begin(), m_children.end(), child), m_children.end());
+    std::erase(m_children, child);
 }
 
 GFX_INLINE void WidgetImpl::Show(bool fVisible) {
@@ -105,9 +149,9 @@ GFX_INLINE void WidgetImpl::SetStyle(unsigned int style) {
     m_style = style;
 }
 
-GFX_INLINE gfx::math::Rect WidgetImpl::GetClientRect() const {
+GFX_INLINE math::Rect WidgetImpl::GetClientRect() const {
     // Strip position offset
-    gfx::math::Rect rcClient = m_rcClient;
+    math::Rect rcClient = m_rcClient;
     rcClient.Translate(-rcClient.x1, -rcClient.y1);
     return rcClient;
 }
@@ -125,7 +169,7 @@ GFX_INLINE bool WidgetImpl::ContainsPoint(int xScreen, int yScreen) {
     return m_rcClient.IsPointIn(xScreen, yScreen);
 }
 
-GFX_INLINE bool WidgetImpl::ContainsPoint(gfx::math::Point ptScreen) {
+GFX_INLINE bool WidgetImpl::ContainsPoint(math::Point ptScreen) {
     return m_rcClient.IsPointIn(ptScreen);
 }
 
@@ -143,10 +187,10 @@ GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScr
 
     // Determine client vs non-client
     bool inClient = m_rcClient.IsPointIn(xScreen, yScreen);
-    const gfx::math::Rect& rcTarget = inClient ? m_rcClient : m_rcWindow;
+    const math::Rect& rcTarget = inClient ? m_rcClient : m_rcWidget;
 
     // Map event type
-    WidgetMessage msg = WidgetMessage::Unknown;
+    auto msg = WidgetMessage::Unknown;
     switch (type) {
     case InternalMouseEventType::Move:
         msg = inClient ? WidgetMessage::MouseMove : WidgetMessage::NcMouseMove;
@@ -176,9 +220,9 @@ GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScr
     return true;
 }
 
-GFX_INLINE void WidgetImpl::SetSize(gfx::math::SizeI newSize) {
-    m_rcWindow.x2 = m_rcWindow.x1 + newSize.x;
-    m_rcWindow.y2 = m_rcWindow.y1 + newSize.y;
+GFX_INLINE void WidgetImpl::SetSize(math::SizeI newSize) {
+    m_rcWidget.x2 = m_rcWidget.x1 + newSize.x;
+    m_rcWidget.y2 = m_rcWidget.y1 + newSize.y;
     RecalcClientRect();
 
     void* lParam = GfxMakeLParam(m_rcClient.Width(), m_rcClient.Height());
@@ -186,9 +230,9 @@ GFX_INLINE void WidgetImpl::SetSize(gfx::math::SizeI newSize) {
 }
 
 GFX_INLINE void WidgetImpl::RecalcClientRect() {
-    CallMessage(WidgetMessage::NcCalc, reinterpret_cast<void*>(&m_rcClientOffsets), nullptr);
+    CallMessage(WidgetMessage::NcCalc, &m_rcClientOffsets, nullptr);
 
-    m_rcClient = m_rcWindow;
+    m_rcClient = m_rcWidget;
 
     m_rcClient.x1 += m_rcClientOffsets.x1;
     m_rcClient.x2 += m_rcClientOffsets.x2;
@@ -196,23 +240,23 @@ GFX_INLINE void WidgetImpl::RecalcClientRect() {
     m_rcClient.y2 += m_rcClientOffsets.y2;
 }
 
-GFX_INLINE void WidgetImpl::SetPos(gfx::math::Point newPos) {
-    gfx::math::SizeI size = m_rcWindow.Size();
+GFX_INLINE void WidgetImpl::SetPos(math::Point newPos) {
+    math::SizeI size = m_rcWidget.Size();
 
     // Compute current parent offset
-    gfx::math::Point ptParentOffset = {0, 0};
+    math::Point ptParentOffset = {0, 0};
     if (auto parent = m_parent.lock()) {
         ptParentOffset.x += parent->m_rcClient.x1;
         ptParentOffset.y += parent->m_rcClient.y1;
     }
 
     // Compute new top-left position in absolute coordinates
-    gfx::math::Point newTopLeft = ptParentOffset;
+    math::Point newTopLeft = ptParentOffset;
     newTopLeft.Translate(newPos.x, newPos.y);
 
     // Compute delta
-    int dx = newTopLeft.x - m_rcWindow.x1;
-    int dy = newTopLeft.y - m_rcWindow.y1;
+    const int dx = newTopLeft.x - m_rcWidget.x1;
+    const int dy = newTopLeft.y - m_rcWidget.y1;
 
     // Apply to this widget and all children
     Translate(dx, dy);
