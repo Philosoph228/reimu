@@ -35,23 +35,23 @@ GFX_INLINE int WidgetImpl::CallMessage(WidgetMessage message, void* wParam, void
         switch (message) {
             using enum WidgetMessage;
 
-        case NcPaint: {
-            const auto rc = ScreenToWidget(m_rcWidget);
-            GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
-            uint32_t prevColor = gc.GetColor();
-            gc.SetColor(0x0000FFFF);
-            gc.DrawRectangle(rc, false);
-            gc.SetColor(prevColor);
-        } break;
-
-        case Paint: {
-            const auto rc = ScreenToClient(m_rcClient);
-            GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
-            uint32_t prevColor = gc.GetColor();
-            gc.SetColor(0xFF0000FF);
-            gc.DrawRectangle(rc, false);
-            gc.SetColor(prevColor);
-        } break;
+        // case NcPaint: {
+        //     const auto rc = ScreenToWidget(m_rcWidget);
+        //     GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
+        //     uint32_t prevColor = gc.GetColor();
+        //     gc.SetColor(0x0000FFFF);
+        //     gc.DrawRectangle(rc, false);
+        //     gc.SetColor(prevColor);
+        // } break;
+        //
+        // case Paint: {
+        //     const auto rc = ScreenToClient(m_rcClient);
+        //     GraphicsContext& gc = *static_cast<GraphicsContext*>(wParam);
+        //     uint32_t prevColor = gc.GetColor();
+        //     gc.SetColor(0xFF0000FF);
+        //     gc.DrawRectangle(rc, false);
+        //     gc.SetColor(prevColor);
+        // } break;
         }
 
         return userResult;
@@ -226,7 +226,7 @@ GFX_INLINE void WidgetImpl::SetSize(math::SizeI newSize) {
     RecalcClientRect();
 
     void* lParam = GfxMakeLParam(m_rcClient.Width(), m_rcClient.Height());
-    CallMessage(WidgetMessage::Size, lParam, nullptr);
+    CallMessage(WidgetMessage::Size, nullptr, lParam);
 }
 
 GFX_INLINE void WidgetImpl::RecalcClientRect() {

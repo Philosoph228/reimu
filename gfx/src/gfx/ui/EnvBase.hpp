@@ -3,6 +3,10 @@
 #include <gfx/ui/WidgetBase.hpp>
 #include <gfx/ui/WidgetRegistry.hpp>
 
+namespace gfx {
+class GfxAppBase;
+}
+
 class gfx::GraphicsContext;
 
 namespace gfx {
@@ -44,12 +48,15 @@ public:
     static void SetWidgetStyle(WidgetImpl* pInternalWidget, unsigned long newStyle);
     static std::string GetWidgetText(WidgetImpl* pInternalWidget);
     static void SetWidgetText(WidgetImpl* pInternalWidget, std::string newText);
+    static void EnumWindows(std::function<bool(WidgetImpl*, void*)> lpEnumFunc, void* lParam);
+    static void RunApp(std::unique_ptr<gfx::GfxAppBase> app);
 
 private:
     static std::vector<std::shared_ptr<WidgetImpl>> m_topLevelWidgets;
     static WidgetRegistry m_widgetRegistry;
     static CanvasHost* s_pCanvasHost;
     static std::weak_ptr<WidgetImpl> s_pCurrentCapture;
+    static std::vector<std::unique_ptr<gfx::GfxAppBase>> s_apps;
 };
 
 } // namespace ui

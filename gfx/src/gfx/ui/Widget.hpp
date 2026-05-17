@@ -7,11 +7,11 @@
 namespace gfx {
 
 class GraphicsContext;
+class GfxAppBase;
 
 namespace ui {
 
 class WidgetImpl;
-class GfxAppBase;
 
 class Widget {
 public:
@@ -38,6 +38,7 @@ public:
     virtual void OnMouseMove(int xLocal, int yLocal);
     virtual void OnMouseUp(int xLocal, int yLocal);
     virtual void OnMouseDown(int xLocal, int yLocal);
+    virtual void OnDisplayChange(int newColorDepth, int newDisplayWidth, int newDisplayHeight);
     void Invalidate();
     unsigned int GetStyle() const;
     void SetStyle(unsigned int newStyle) const;
@@ -47,6 +48,7 @@ public:
     static int StaticWidgetProc(WidgetImpl* hwnd, WidgetMessage message, void* wParam, void* lParam);
     int WidgetProc(WidgetImpl* hwnd, WidgetMessage message, void* wParam, void* lParam);
     void SetWidgetSize(int width, int height);
+    void SetWidgetPos(int x, int y);
     math::Rect GetWidgetRect() const;
     math::Rect GetClientRect() const;
 

@@ -3,6 +3,8 @@
 #include <gfx/ui/WidgetImpl.hpp>
 
 #include "EnvBase.hpp"
+#include "gfx/App.hpp"
+
 #include <gfx/GraphicsContext.hpp>
 #include <gfx/ui/CanvasHost.hpp>
 #include <gfx/ui/WidgetBase.hpp>
@@ -47,7 +49,11 @@ GFX_INLINE void EnvBase::FireMouseEvent(InternalMouseEventType type, int xScreen
         captureTarget->FireMouseEvent(type, xScreen, yScreen);
     }
 
-    for (auto it = m_topLevelWidgets.rbegin(); it != m_topLevelWidgets.rend(); ++it) {
+    std::vector<std::shared_ptr<WidgetImpl>> snapshot;
+    snapshot = m_topLevelWidgets;
+
+
+    for (auto it = snapshot.rbegin(); it != snapshot.rend(); ++it) {
         WidgetImpl* topLevel = it->get();
 
         if (!topLevel->m_rcWidget.IsPointIn({xScreen, yScreen})) {
@@ -90,7 +96,7 @@ GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string
     newWidget->m_style = style;
 
     newWidget->SetPos({x, y});
-    newWidget->SetSize({x, y});
+    newWidget->SetSize({cx, cy});
 
     newWidget->CallMessage(WidgetMessage::Create, nullptr, nullptr);
 
@@ -98,9 +104,15 @@ GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string
 }
 
 GFX_INLINE void EnvBase::DestroyWidget(WidgetImpl* pInternalWidget) {
-    if (!IsWidgetValid(pInternalWidget)) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget)) {
         return;
     }
+
+    SendMessage(pInternalWidget, WidgetMessage::Destroy, 0, 0);
+
+    m_topLevelWidgets.erase(std::remove_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
+        [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == pInternalWidget; }),
+        m_topLevelWidgets.end());
 
     m_widgetRegistry.Unregister(pInternalWidget);
 }
@@ -245,8 +257,8 @@ GFX_INLINE void EnvBase::SetWidgetSize(WidgetImpl* pInternalWidget, int width, i
 
     gfx::math::SizeI size = shWidget->m_rcWidget.Size();
 
-    size.x += width;
-    size.y += height;
+    size.x = width;
+    size.y = height;
     shWidget->SetSize(size);
 }
 
@@ -310,10 +322,26 @@ GFX_INLINE void EnvBase::SetWidgetText(WidgetImpl* pInternalWidget, std::string 
     pInternalWidget->m_text = newText;
 }
 
+GFX_INLINE void EnvBase::EnumWindows(std::function<bool(WidgetImpl*, void*)> lpEnumFunc, void* lParam) {
+    for (const auto& widget : m_topLevelWidgets) {
+        if (!widget)
+            continue;
+
+        // Stop enumeration if callback returns false
+        if (!lpEnumFunc(widget.get(), lParam))
+            break;
+    }
+}
+
+GFX_INLINE void EnvBase::RunApp(std::unique_ptr<gfx::GfxAppBase> app) {
+    s_apps.emplace_back(std::move(app));
+}
+
 GFX_INLINE std::vector<std::shared_ptr<WidgetImpl>> EnvBase::m_topLevelWidgets;
 GFX_INLINE WidgetRegistry EnvBase::m_widgetRegistry;
 GFX_INLINE CanvasHost* EnvBase::s_pCanvasHost = nullptr;
 GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pCurrentCapture;
+GFX_INLINE std::vector<std::unique_ptr<gfx::GfxAppBase>> EnvBase::s_apps;
 
 } // namespace ui
 } // namespace gfx

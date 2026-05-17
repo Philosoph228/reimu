@@ -4,10 +4,10 @@
 #include <gfx/App.hpp>
 
 // MyGfxApp
-class MyGfxApp : public GfxAppBase {
+class MyGfxApp : public gfx::GfxAppBase {
 public:
     MyGfxApp();
-    virtual ~MyGfxApp() = default;
+    ~MyGfxApp() override = default;
 
 private:
     AppFrame m_pAppFrame;

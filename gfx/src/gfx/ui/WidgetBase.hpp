@@ -19,7 +19,8 @@ enum class WidgetMessage {
     NcMouseUp,
     MouseMove,
     MouseDown,
-    MouseUp
+    MouseUp,
+    DisplayChange,
 };
 
 enum class InternalMouseEventType {

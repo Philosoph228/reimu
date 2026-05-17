@@ -206,7 +206,7 @@ GFX_INLINE void Widget::OnNcPaint(gfx::GraphicsContext& gc) {
         {
             auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
             gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
-            std::string text = "Panit.ent"; // replace with real window title
+            std::string text = GetText(); // replace with real window title
             auto textSize = tilemap.GetStringMetrics(text);
 
             // place text with a small left margin and vertically centered in caption
@@ -290,6 +290,8 @@ GFX_INLINE void Widget::OnNcMouseDown(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseMove(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseUp(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseDown(int xLocal, int yLocal) {}
+
+GFX_INLINE void Widget::OnDisplayChange(int newColorDepth, int newDisplayWidth, int newDisplayHeight) {}
 
 GFX_INLINE void Widget::Invalidate() {
     EnvBase::InvalidateWidget(m_hwnd);
@@ -416,6 +418,14 @@ GFX_INLINE int Widget::WidgetProc(WidgetImpl* hwnd, WidgetMessage message, void*
         OnMouseUp(xLocal, yLocal);
         return 0;
     }
+
+    case WidgetMessage::DisplayChange: {
+        int32_t newColorDepth = reinterpret_cast<int32_t>(wParam);
+        int32_t newDisplayWidth = static_cast<int32_t>(GfxLoWord(lParam));
+        int32_t newDisplayHeight = static_cast<int32_t>(GfxHiWord(lParam));
+        OnDisplayChange(newColorDepth, newDisplayWidth, newDisplayHeight);
+        return 0;
+    }
     }
 
     return EnvBase::DefWidgetProc(hwnd, message, wParam, lParam);
@@ -423,6 +433,10 @@ GFX_INLINE int Widget::WidgetProc(WidgetImpl* hwnd, WidgetMessage message, void*
 
 GFX_INLINE void Widget::SetWidgetSize(int width, int height) {
     EnvBase::SetWidgetSize(m_hwnd, width, height);
+}
+
+GFX_INLINE void Widget::SetWidgetPos(int x, int y) {
+    EnvBase::SetWidgetPos(m_hwnd, x, y);
 }
 
 // Get widget screen rectangle
