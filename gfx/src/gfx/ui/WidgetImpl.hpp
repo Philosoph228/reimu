@@ -45,7 +45,9 @@ private:
     bool ContainsPoint(math::Point ptScreen);
 
     WidgetImpl* FindMouseTarget(int xScreen, int yScreen);
-    bool FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
+    NcHitTest HitTest(int xScreen, int yScreen);
+    bool FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen,
+        MouseCaptureMode captureMode = MouseCaptureMode::Client, bool isCaptureDispatch = false);
 
     void SetSize(math::SizeI newSize);
     void SetPos(math::Point newPos);
@@ -120,6 +122,8 @@ private:
     math::Rect m_rcClientOffsets = {0, 0, 0, 0};
     unsigned int m_style;
     bool m_fVisible = false;
+    WidgetWindowState m_windowState = WidgetWindowState::Normal;
+    math::Rect m_restoreRect{};
     std::string m_text;
     std::weak_ptr<WidgetImpl> m_parent;
     std::vector<std::shared_ptr<WidgetImpl>> m_children;

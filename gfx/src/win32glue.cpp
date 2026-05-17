@@ -83,11 +83,34 @@ void Win32CanvasHost::InvalidateRegion(const gfx::math::Rect& r) {
 void Win32CanvasHost::PaintNow() {
     ::InvalidateRect(m_hwnd, nullptr, TRUE);
 }
+void Win32CanvasHost::SetMouseCursor(gfx::ui::MouseCursor cursor) {
+    LPCWSTR cursorId = IDC_ARROW;
+    switch (cursor) {
+    case gfx::ui::MouseCursor::SizeWE:
+        cursorId = IDC_SIZEWE;
+        break;
+    case gfx::ui::MouseCursor::SizeNS:
+        cursorId = IDC_SIZENS;
+        break;
+    case gfx::ui::MouseCursor::SizeNWSE:
+        cursorId = IDC_SIZENWSE;
+        break;
+    case gfx::ui::MouseCursor::SizeNESW:
+        cursorId = IDC_SIZENESW;
+        break;
+    default:
+        cursorId = IDC_ARROW;
+        break;
+    }
+
+    ::SetCursor(::LoadCursor(nullptr, cursorId));
+}
 
 // GfxHostWnd
 void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {}
 
 void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
+    wcex.style |= CS_DBLCLKS;
     wcex.hCursor = ::LoadCursor(nullptr, IDC_ARROW);
     wcex.lpszClassName = L"MainWindowClass";
 }
@@ -124,6 +147,11 @@ void GfxHostWnd::OnLButtonDown(int x, int y, UINT keyFlags) {
 
 void GfxHostWnd::OnLButtonUp(int x, int y, UINT keyFlags) {
     gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Up, x, y);
+}
+
+void GfxHostWnd::OnLButtonDoubleClick(int x, int y, UINT keyFlags) {
+    ::SetFocus(GetHWND());
+    gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::DoubleClick, x, y);
 }
 
 void GfxHostWnd::OnKeyDown(UINT virtualKey, LPARAM lParam) {
@@ -173,6 +201,10 @@ LRESULT GfxHostWnd::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
         return 0;
     case WM_LBUTTONUP:
         OnLButtonUp(static_cast<int>(static_cast<short>(LOWORD(lParam))),
+            static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
+        return 0;
+    case WM_LBUTTONDBLCLK:
+        OnLButtonDoubleClick(static_cast<int>(static_cast<short>(LOWORD(lParam))),
             static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
         return 0;
     case WM_KEYDOWN:

@@ -57,12 +57,13 @@ GFX_INLINE CanvasHost* EnvBase::GetCanvasHost() {
     return s_pCanvasHost;
 }
 
-GFX_INLINE bool EnvBase::SetCapture(WidgetImpl* pWidget) {
+GFX_INLINE bool EnvBase::SetCapture(WidgetImpl* pWidget, MouseCaptureMode mode) {
     if (IsWidgetValid(pWidget)) {
         auto shWidget = m_widgetRegistry.GetShared(pWidget);
 
         if (shWidget) {
             s_pCurrentCapture = shWidget;
+            s_currentCaptureMode = mode;
             return true;
         }
     }
@@ -72,6 +73,7 @@ GFX_INLINE bool EnvBase::SetCapture(WidgetImpl* pWidget) {
 
 GFX_INLINE void EnvBase::ReleaseCapture() {
     s_pCurrentCapture.reset();
+    s_currentCaptureMode = MouseCaptureMode::Client;
 }
 
 GFX_INLINE void EnvBase::Draw(gfx::GraphicsContext& gc, Region updateRegion) {
@@ -86,11 +88,15 @@ GFX_INLINE void EnvBase::FireMouseEvent(InternalMouseEventType type, int xScreen
 
     if (auto captureTarget = s_pCurrentCapture.lock()) {
         if (IsWidgetValid(captureTarget.get()) && captureTarget->IsVisible()) {
-            captureTarget->FireMouseEvent(type, xScreen, yScreen);
+            captureTarget->FireMouseEvent(type, xScreen, yScreen, s_currentCaptureMode, true);
         } else {
             ReleaseCapture();
         }
         return;
+    }
+
+    if (type == InternalMouseEventType::Move) {
+        UpdateMouseCursor(xScreen, yScreen);
     }
 
     std::vector<std::shared_ptr<WidgetImpl>> snapshot;
@@ -159,21 +165,59 @@ GFX_INLINE bool EnvBase::FireChar(CharEvent event) {
     return false;
 }
 
+GFX_INLINE void EnvBase::InsertTopLevelWidget(const std::shared_ptr<WidgetImpl>& widget) {
+    if (!widget) {
+        return;
+    }
+
+    m_topLevelWidgets.erase(std::remove_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
+                                [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == widget.get(); }),
+        m_topLevelWidgets.end());
+
+    if (widget->GetStyle() & WidgetStyle::TopMost) {
+        m_topLevelWidgets.push_back(widget);
+        return;
+    }
+
+    auto firstTopMost = std::find_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
+        [](const std::shared_ptr<WidgetImpl>& w) { return w && (w->GetStyle() & WidgetStyle::TopMost); });
+    m_topLevelWidgets.insert(firstTopMost, widget);
+}
+
 GFX_INLINE void EnvBase::BringWidgetToFront(WidgetImpl* pInternalWidget) {
     if (!IsWidgetValid(pInternalWidget)) {
         return;
     }
 
-    auto it = std::find_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
-        [&](const std::shared_ptr<WidgetImpl>& widget) { return widget.get() == pInternalWidget; });
-    if (it == m_topLevelWidgets.end() || std::next(it) == m_topLevelWidgets.end()) {
+    auto widget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!widget) {
         return;
     }
 
-    auto widget = *it;
-    m_topLevelWidgets.erase(it);
-    m_topLevelWidgets.push_back(widget);
+    InsertTopLevelWidget(widget);
+    if ((widget->GetStyle() & WidgetStyle::Overlapped) && !(widget->GetStyle() & WidgetStyle::TopMost)) {
+        s_pForegroundWidget = widget;
+    }
     InvalidateWidget(pInternalWidget);
+}
+
+GFX_INLINE WidgetImpl* EnvBase::GetForegroundWidget() {
+    if (auto foreground = s_pForegroundWidget.lock()) {
+        if (IsWidgetValid(foreground.get())) {
+            return foreground.get();
+        }
+    }
+
+    for (auto it = m_topLevelWidgets.rbegin(); it != m_topLevelWidgets.rend(); ++it) {
+        WidgetImpl* widget = it->get();
+        if (widget && widget->IsVisible() && (widget->GetStyle() & WidgetStyle::Overlapped)
+            && !(widget->GetStyle() & WidgetStyle::TopMost)) {
+            s_pForegroundWidget = *it;
+            return widget;
+        }
+    }
+
+    return nullptr;
 }
 
 GFX_INLINE void EnvBase::InvalidateWidget(WidgetImpl* pInternalWidget) {
@@ -188,6 +232,11 @@ GFX_INLINE bool EnvBase::IsWidgetValid(WidgetImpl* pInternalWidget) {
     return m_widgetRegistry.IsWidget(pInternalWidget);
 }
 
+GFX_INLINE bool EnvBase::IsTopLevelWidget(WidgetImpl* pInternalWidget) {
+    return std::any_of(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
+        [&](const std::shared_ptr<WidgetImpl>& widget) { return widget.get() == pInternalWidget; });
+}
+
 GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string text, unsigned int style, int x, int y,
     int cx, int cy, WidgetImpl* parent) {
     auto newWidget = std::make_shared<WidgetImpl>();
@@ -196,16 +245,15 @@ GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string
     newWidget->SetWidgetProc(pWidgetProc);
 
     newWidget->SetText(text);
+    newWidget->m_style = style;
 
     std::shared_ptr<WidgetImpl> shParent = m_widgetRegistry.GetShared(parent);
     // If has no parent it's top-level widget
     if (!parent) {
-        m_topLevelWidgets.push_back(newWidget);
+        InsertTopLevelWidget(newWidget);
     } else {
         newWidget->SetParent(shParent);
     }
-
-    newWidget->m_style = style;
 
     newWidget->SetPos({x, y});
     newWidget->SetSize({cx, cy});
@@ -215,9 +263,34 @@ GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string
     return newWidget.get();
 }
 
+GFX_INLINE bool EnvBase::CloseWidget(WidgetImpl* pInternalWidget) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget)) {
+        return false;
+    }
+
+    if (SendMessage(pInternalWidget, WidgetMessage::Close, nullptr, nullptr) != 0) {
+        DestroyWidget(pInternalWidget);
+        return true;
+    }
+
+    return false;
+}
+
 GFX_INLINE void EnvBase::DestroyWidget(WidgetImpl* pInternalWidget) {
     if (!pInternalWidget || !IsWidgetValid(pInternalWidget)) {
         return;
+    }
+
+    auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!shWidget) {
+        return;
+    }
+
+    auto children = shWidget->m_children;
+    for (const auto& child : children) {
+        if (child && IsWidgetValid(child.get())) {
+            DestroyWidget(child.get());
+        }
     }
 
     if (s_pCurrentCapture.lock().get() == pInternalWidget) {
@@ -226,14 +299,147 @@ GFX_INLINE void EnvBase::DestroyWidget(WidgetImpl* pInternalWidget) {
     if (s_pCurrentFocus.lock().get() == pInternalWidget) {
         ClearFocus();
     }
+    if (s_pForegroundWidget.lock().get() == pInternalWidget) {
+        s_pForegroundWidget.reset();
+    }
 
     SendMessage(pInternalWidget, WidgetMessage::Destroy, 0, 0);
+
+    if (auto parent = shWidget->m_parent.lock()) {
+        parent->RemoveChild(shWidget);
+    }
 
     m_topLevelWidgets.erase(std::remove_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
         [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == pInternalWidget; }),
         m_topLevelWidgets.end());
 
     m_widgetRegistry.Unregister(pInternalWidget);
+    InvalidateWidget(nullptr);
+}
+
+GFX_INLINE bool EnvBase::MinimizeWidget(WidgetImpl* pInternalWidget) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget) || !IsTopLevelWidget(pInternalWidget)) {
+        return false;
+    }
+
+    auto widget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!widget || widget->m_windowState == WidgetWindowState::Minimized) {
+        return false;
+    }
+
+    if (widget->m_windowState == WidgetWindowState::Normal) {
+        widget->m_restoreRect = widget->m_rcWidget;
+    }
+
+    if (auto capture = s_pCurrentCapture.lock()) {
+        if (IsDescendantOrSelf(pInternalWidget, capture.get())) {
+            ReleaseCapture();
+        }
+    }
+
+    if (auto focus = s_pCurrentFocus.lock()) {
+        if (IsDescendantOrSelf(pInternalWidget, focus.get())) {
+            ClearFocus();
+        }
+    }
+
+    if (s_pForegroundWidget.lock().get() == pInternalWidget) {
+        s_pForegroundWidget.reset();
+    }
+
+    widget->m_windowState = WidgetWindowState::Minimized;
+    widget->Show(false);
+    NotifyWindowStateChanged(pInternalWidget);
+    InvalidateWidget(pInternalWidget);
+    return true;
+}
+
+GFX_INLINE bool EnvBase::MaximizeWidget(WidgetImpl* pInternalWidget) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget) || !IsTopLevelWidget(pInternalWidget)) {
+        return false;
+    }
+
+    auto widget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!widget || widget->m_windowState == WidgetWindowState::Maximized) {
+        return false;
+    }
+
+    if (widget->m_windowState == WidgetWindowState::Normal) {
+        widget->m_restoreRect = widget->m_rcWidget;
+    }
+
+    MinMaxInfo minMaxInfo{};
+    SendMessage(pInternalWidget, WidgetMessage::GetMinMaxInfo, &minMaxInfo, nullptr);
+
+    gfx::math::Rect rcWorkArea = GetWorkArea();
+    if (rcWorkArea.Width() <= 0 || rcWorkArea.Height() <= 0) {
+        rcWorkArea = widget->m_rcWidget;
+    }
+
+    int width = std::max(rcWorkArea.Width(), minMaxInfo.minTrackWidth);
+    int height = std::max(rcWorkArea.Height(), minMaxInfo.minTrackHeight);
+
+    widget->m_windowState = WidgetWindowState::Maximized;
+    widget->Show(true);
+    widget->SetPos({rcWorkArea.x1, rcWorkArea.y1});
+    widget->SetSize({width, height});
+    BringWidgetToFront(pInternalWidget);
+    NotifyWindowStateChanged(pInternalWidget);
+    InvalidateWidget(pInternalWidget);
+    return true;
+}
+
+GFX_INLINE bool EnvBase::RestoreWidget(WidgetImpl* pInternalWidget) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget) || !IsTopLevelWidget(pInternalWidget)) {
+        return false;
+    }
+
+    auto widget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!widget || widget->m_windowState == WidgetWindowState::Normal) {
+        return false;
+    }
+
+    gfx::math::Rect rcRestore = widget->m_restoreRect;
+    if (rcRestore.Width() <= 0 || rcRestore.Height() <= 0) {
+        rcRestore = widget->m_rcWidget;
+    }
+
+    widget->m_windowState = WidgetWindowState::Normal;
+    widget->Show(true);
+    widget->SetPos({rcRestore.x1, rcRestore.y1});
+    widget->SetSize(rcRestore.Size());
+    BringWidgetToFront(pInternalWidget);
+    NotifyWindowStateChanged(pInternalWidget);
+    InvalidateWidget(pInternalWidget);
+    return true;
+}
+
+GFX_INLINE WidgetWindowState EnvBase::GetWidgetWindowState(WidgetImpl* pInternalWidget) {
+    auto widget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!widget) {
+        return WidgetWindowState::Normal;
+    }
+
+    return widget->m_windowState;
+}
+
+GFX_INLINE void EnvBase::SetWorkArea(const gfx::math::Rect& rcWorkArea) {
+    s_workArea = rcWorkArea;
+
+    for (const auto& widget : m_topLevelWidgets) {
+        if (!widget || widget->m_windowState != WidgetWindowState::Maximized) {
+            continue;
+        }
+
+        widget->SetPos({s_workArea.x1, s_workArea.y1});
+        widget->SetSize(s_workArea.Size());
+    }
+
+    InvalidateWidget(nullptr);
+}
+
+GFX_INLINE gfx::math::Rect EnvBase::GetWorkArea() {
+    return s_workArea;
 }
 
 GFX_INLINE int EnvBase::DefWidgetProc(WidgetImpl* pInternalWidget, WidgetMessage message, void* wParam, void* lParam) {
@@ -295,12 +501,7 @@ GFX_INLINE void EnvBase::SetParent(WidgetImpl* pInternalWidget, WidgetImpl* pPar
         // detach from any old parent and mark as top-level
         shWidget->SetParent(nullptr);
 
-        // add to top-level list if not present already
-        bool alreadyTop = std::any_of(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
-            [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == shWidget.get(); });
-        if (!alreadyTop) {
-            m_topLevelWidgets.push_back(shWidget);
-        }
+        InsertTopLevelWidget(shWidget);
         return;
     }
 
@@ -308,11 +509,7 @@ GFX_INLINE void EnvBase::SetParent(WidgetImpl* pInternalWidget, WidgetImpl* pPar
     if (!IsWidgetValid(pParent)) {
         // parent pointer is invalid: treat as top-level (or choose to error/ignore)
         shWidget->SetParent(nullptr);
-        bool alreadyTop = std::any_of(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
-            [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == shWidget.get(); });
-        if (!alreadyTop) {
-            m_topLevelWidgets.push_back(shWidget);
-        }
+        InsertTopLevelWidget(shWidget);
         return;
     }
 
@@ -321,10 +518,7 @@ GFX_INLINE void EnvBase::SetParent(WidgetImpl* pInternalWidget, WidgetImpl* pPar
     if (!shParent) {
         // defensive fallback: treat as top-level
         shWidget->SetParent(nullptr);
-        if (std::none_of(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
-                [&](const std::shared_ptr<WidgetImpl>& w) { return w.get() == shWidget.get(); })) {
-            m_topLevelWidgets.push_back(shWidget);
-        }
+        InsertTopLevelWidget(shWidget);
         return;
     }
 
@@ -421,6 +615,9 @@ GFX_INLINE void EnvBase::SetWidgetStyle(WidgetImpl* pInternalWidget, unsigned lo
     }
 
     shWidget->SetStyle(newStyle);
+    if (IsTopLevelWidget(pInternalWidget)) {
+        InsertTopLevelWidget(shWidget);
+    }
 }
 
 GFX_INLINE std::string EnvBase::GetWidgetText(WidgetImpl* pInternalWidget) {
@@ -573,11 +770,92 @@ GFX_INLINE void EnvBase::RunApp(std::unique_ptr<gfx::GfxAppBase> app) {
     s_apps.emplace_back(std::move(app));
 }
 
+GFX_INLINE bool EnvBase::IsDescendantOrSelf(WidgetImpl* root, WidgetImpl* maybeDescendant) {
+    if (!root || !maybeDescendant || !IsWidgetValid(root) || !IsWidgetValid(maybeDescendant)) {
+        return false;
+    }
+
+    if (root == maybeDescendant) {
+        return true;
+    }
+
+    auto current = m_widgetRegistry.GetShared(maybeDescendant);
+    while (current) {
+        auto parent = current->m_parent.lock();
+        if (!parent) {
+            return false;
+        }
+        if (parent.get() == root) {
+            return true;
+        }
+        current = parent;
+    }
+
+    return false;
+}
+
+GFX_INLINE MouseCursor EnvBase::MouseCursorForHitTest(NcHitTest hitTest) {
+    switch (hitTest) {
+    case NcHitTest::Left:
+    case NcHitTest::Right:
+        return MouseCursor::SizeWE;
+    case NcHitTest::Top:
+    case NcHitTest::Bottom:
+        return MouseCursor::SizeNS;
+    case NcHitTest::TopLeft:
+    case NcHitTest::BottomRight:
+        return MouseCursor::SizeNWSE;
+    case NcHitTest::TopRight:
+    case NcHitTest::BottomLeft:
+        return MouseCursor::SizeNESW;
+    default:
+        return MouseCursor::Arrow;
+    }
+}
+
+GFX_INLINE void EnvBase::UpdateMouseCursor(int xScreen, int yScreen) {
+    MouseCursor cursor = MouseCursor::Arrow;
+
+    for (auto it = m_topLevelWidgets.rbegin(); it != m_topLevelWidgets.rend(); ++it) {
+        WidgetImpl* widget = it->get();
+        if (!widget || !widget->IsVisible()) {
+            continue;
+        }
+
+        NcHitTest hitTest = widget->HitTest(xScreen, yScreen);
+        if (hitTest == NcHitTest::Nowhere) {
+            continue;
+        }
+
+        if (widget->m_windowState == WidgetWindowState::Normal) {
+            cursor = MouseCursorForHitTest(hitTest);
+        }
+        break;
+    }
+
+    if (s_pCanvasHost) {
+        s_pCanvasHost->SetMouseCursor(cursor);
+    }
+}
+
+GFX_INLINE void EnvBase::NotifyWindowStateChanged(WidgetImpl* pInternalWidget) {
+    if (!IsWidgetValid(pInternalWidget)) {
+        return;
+    }
+
+    WidgetWindowState state = GetWidgetWindowState(pInternalWidget);
+    SendMessage(pInternalWidget, WidgetMessage::WindowStateChanged, reinterpret_cast<void*>(static_cast<uintptr_t>(state)),
+        nullptr);
+}
+
 GFX_INLINE std::vector<std::shared_ptr<WidgetImpl>> EnvBase::m_topLevelWidgets;
 GFX_INLINE WidgetRegistry EnvBase::m_widgetRegistry;
 GFX_INLINE CanvasHost* EnvBase::s_pCanvasHost = nullptr;
 GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pCurrentCapture;
+GFX_INLINE MouseCaptureMode EnvBase::s_currentCaptureMode = MouseCaptureMode::Client;
 GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pCurrentFocus;
+GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pForegroundWidget;
+GFX_INLINE gfx::math::Rect EnvBase::s_workArea{0, 0, 640, 480};
 GFX_INLINE std::vector<std::unique_ptr<gfx::GfxAppBase>> EnvBase::s_apps;
 
 } // namespace ui

@@ -40,18 +40,6 @@ GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnPaint(gfx::Graphic
     gfx::ui::Widget::OnPaint(gc);
 }
 
-GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnNcMouseMove(int x, int y) {
-    gfx::ui::Widget::OnNcMouseMove(x, y);
-}
-
-GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnNcMouseDown(int x, int y) {
-    gfx::ui::Widget::OnNcMouseDown(x, y);
-}
-
-GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnNcMouseUp(int x, int y) {
-    gfx::ui::Widget::OnNcMouseUp(x, y);
-}
-
 GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::UpdateLayout() {
     auto rcClient = GetClientRect();
 

@@ -30,20 +30,26 @@ public:
     virtual void OnCommand(void* wParam, void* lParam);
     virtual void OnSize(int newWidth, int newHeight);
     virtual void OnNcCalc(math::Rect& rc);
+    virtual NcHitTest OnNcHitTest(int xWidget, int yWidget);
     virtual void OnNcPaint(GraphicsContext& gc);
     virtual void OnPaint(GraphicsContext& gc);
-    virtual void OnNcMouseMove(int xLocal, int yLocal);
-    virtual void OnNcMouseUp(int xLocal, int yLocal);
-    virtual void OnNcMouseDown(int xLocal, int yLocal);
+    virtual void OnNcMouseMove(const NcMouseEvent& event);
+    virtual void OnNcMouseUp(const NcMouseEvent& event);
+    virtual void OnNcMouseDown(const NcMouseEvent& event);
+    virtual void OnNcMouseDoubleClick(const NcMouseEvent& event);
     virtual void OnMouseMove(int xLocal, int yLocal);
     virtual void OnMouseUp(int xLocal, int yLocal);
     virtual void OnMouseDown(int xLocal, int yLocal);
+    virtual void OnMouseDoubleClick(int xLocal, int yLocal);
     virtual void OnDisplayChange(int newColorDepth, int newDisplayWidth, int newDisplayHeight);
     virtual void OnSetFocus();
     virtual void OnKillFocus();
     virtual void OnKeyDown(const KeyEvent& event);
     virtual void OnKeyUp(const KeyEvent& event);
     virtual void OnChar(const CharEvent& event);
+    virtual bool OnClose();
+    virtual void OnGetMinMaxInfo(MinMaxInfo& info);
+    virtual void OnWindowStateChanged(WidgetWindowState state);
     void Invalidate();
     unsigned int GetStyle() const;
     void SetStyle(unsigned int newStyle) const;
@@ -62,8 +68,21 @@ protected:
     GfxAppBase* m_pApp;
 
 private:
-    bool m_isNcDragging = false;
-    math::Point m_lastNcMouseScreenPos{0, 0};
+    enum class NcAction {
+        None,
+        Move,
+        Size,
+        Button,
+    };
+
+    void ResetNcTracking();
+    void SetWidgetScreenRect(const math::Rect& rcScreen);
+
+    NcAction m_ncAction = NcAction::None;
+    NcHitTest m_activeNcHit = NcHitTest::Nowhere;
+    NcHitTest m_hotNcHit = NcHitTest::Nowhere;
+    math::Point m_ncStartMouseScreenPos{0, 0};
+    math::Rect m_ncStartWidgetRect{};
 
     static Widget* m_currentWidget;
 };

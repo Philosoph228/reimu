@@ -19,9 +19,6 @@ public:
     void OnSize(int newWidth, int newHeight) override;
     void PreCreate(gfx::ui::WidgetCreateStruct& wcs) override;
     void OnPaint(gfx::GraphicsContext& gc) override;
-    void OnNcMouseMove(int x, int y) override;
-    void OnNcMouseDown(int x, int y) override;
-    void OnNcMouseUp(int x, int y) override;
 
     bool m_isPressed{false};
     bool m_isDragged{false};

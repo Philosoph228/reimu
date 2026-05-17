@@ -200,20 +200,39 @@ GFX_INLINE WidgetImpl* WidgetImpl::FindMouseTarget(int xScreen, int yScreen) {
     return nullptr;
 }
 
-GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen) {
-    // Dispatch to children first (highest Z-order)
-    for (auto it = m_children.rbegin(); it != m_children.rend(); ++it) {
-        WidgetImpl* child = it->get();
-        if (!child || !child->IsVisible())
-            continue;
+GFX_INLINE NcHitTest WidgetImpl::HitTest(int xScreen, int yScreen) {
+    RecalcClientRect();
 
-        if (child->ContainsPoint(xScreen, yScreen) && child->FireMouseEvent(type, xScreen, yScreen)) {
-            return true;
+    if (!m_rcWidget.IsPointIn(xScreen, yScreen)) {
+        return NcHitTest::Nowhere;
+    }
+
+    if (m_rcClient.IsPointIn(xScreen, yScreen)) {
+        return NcHitTest::Client;
+    }
+
+    int xLocal = xScreen - m_rcWidget.x1;
+    int yLocal = yScreen - m_rcWidget.y1;
+    return static_cast<NcHitTest>(CallMessage(WidgetMessage::NcHitTest, nullptr, GfxMakeLParam(xLocal, yLocal)));
+}
+
+GFX_INLINE bool WidgetImpl::FireMouseEvent(
+    InternalMouseEventType type, int xScreen, int yScreen, MouseCaptureMode captureMode, bool isCaptureDispatch) {
+    // Dispatch to children first (highest Z-order)
+    if (!isCaptureDispatch) {
+        for (auto it = m_children.rbegin(); it != m_children.rend(); ++it) {
+            WidgetImpl* child = it->get();
+            if (!child || !child->IsVisible())
+                continue;
+
+            if (child->ContainsPoint(xScreen, yScreen) && child->FireMouseEvent(type, xScreen, yScreen)) {
+                return true;
+            }
         }
     }
 
     // Determine client vs non-client
-    bool inClient = m_rcClient.IsPointIn(xScreen, yScreen);
+    bool inClient = isCaptureDispatch ? captureMode == MouseCaptureMode::Client : m_rcClient.IsPointIn(xScreen, yScreen);
     const math::Rect& rcTarget = inClient ? m_rcClient : m_rcWidget;
 
     // Map event type
@@ -228,6 +247,9 @@ GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScr
     case InternalMouseEventType::Up:
         msg = inClient ? WidgetMessage::MouseUp : WidgetMessage::NcMouseUp;
         break;
+    case InternalMouseEventType::DoubleClick:
+        msg = inClient ? WidgetMessage::MouseDoubleClick : WidgetMessage::NcMouseDoubleClick;
+        break;
     default:
         msg = WidgetMessage::Unknown;
         break;
@@ -240,10 +262,14 @@ GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScr
     int xLocal = xScreen - rcTarget.x1;
     int yLocal = yScreen - rcTarget.y1;
 
-    void* wParam = nullptr;
     void* lParam = GfxMakeLParam(xLocal, yLocal);
 
-    CallMessage(msg, wParam, lParam);
+    if (inClient) {
+        CallMessage(msg, nullptr, lParam);
+    } else {
+        NcMouseEvent event{xLocal, yLocal, xScreen, yScreen, HitTest(xScreen, yScreen)};
+        CallMessage(msg, &event, lParam);
+    }
     return true;
 }
 

@@ -8,6 +8,7 @@ public:
 public:
     void InvalidateRegion(const gfx::math::Rect& r) override;
     void PaintNow() override;
+    void SetMouseCursor(gfx::ui::MouseCursor cursor) override;
 
 private:
     HWND m_hwnd{nullptr};
@@ -28,6 +29,7 @@ protected:
     BOOL OnDestroy() override;
     void OnLButtonDown(int x, int y, UINT keyFlags);
     void OnLButtonUp(int x, int y, UINT keyFlags);
+    void OnLButtonDoubleClick(int x, int y, UINT keyFlags);
     void OnMouseMove(int x, int y, UINT keyFlags);
     void OnKeyDown(UINT virtualKey, LPARAM lParam);
     void OnKeyUp(UINT virtualKey, LPARAM lParam);

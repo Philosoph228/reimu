@@ -57,18 +57,6 @@ GFX_INLINE void panitent::AppFrame::OnPaint(gfx::GraphicsContext& gc) {
     gc.SetColor(prevColor);
 }
 
-GFX_INLINE void panitent::AppFrame::OnNcMouseMove(int x, int y) {
-    gfx::ui::Widget::OnNcMouseMove(x, y);
-}
-
-GFX_INLINE void panitent::AppFrame::OnNcMouseDown(int x, int y) {
-    gfx::ui::Widget::OnNcMouseDown(x, y);
-}
-
-GFX_INLINE void panitent::AppFrame::OnNcMouseUp(int x, int y) {
-    gfx::ui::Widget::OnNcMouseUp(x, y);
-}
-
 GFX_INLINE void panitent::AppFrame::OnMouseMove(int x, int y) {
     if (m_isDrawing) {
         ContinueStroke(x, y);

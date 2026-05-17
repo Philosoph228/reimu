@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gfx/math/Math.hpp>
+#include <gfx/ui/WidgetBase.hpp>
 
 namespace gfx {
 namespace ui {
@@ -14,6 +15,7 @@ public:
 
     // Запускает перерисовку (в UI-потоке) — вызывается системой
     virtual void PaintNow() = 0;
+    virtual void SetMouseCursor(MouseCursor cursor) = 0;
 
 private:
     std::mutex m_mutex;

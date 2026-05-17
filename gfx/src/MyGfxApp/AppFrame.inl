@@ -103,18 +103,6 @@ GFX_INLINE void AppFrame::OnPaint(gfx::GraphicsContext& gc) {
     // DrawGraph(gc, m_points, m_edges);
 }
 
-GFX_INLINE void AppFrame::OnNcMouseMove(int x, int y) {
-    Widget::OnNcMouseMove(x, y);
-}
-
-GFX_INLINE void AppFrame::OnNcMouseDown(int x, int y) {
-    Widget::OnNcMouseDown(x, y);
-}
-
-GFX_INLINE void AppFrame::OnNcMouseUp(int x, int y) {
-    Widget::OnNcMouseUp(x, y);
-}
-
 GFX_INLINE std::vector<gfx::math::Point> AppFrame::generateRandomPoints(int N, int width, int height) {
     std::vector<gfx::math::Point> points;
     points.reserve(N);
