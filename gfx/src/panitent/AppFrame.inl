@@ -29,7 +29,7 @@ GFX_INLINE void panitent::AppFrame::OnSize(int newWidth, int newHeight) {
 }
 
 GFX_INLINE void panitent::AppFrame::PreCreate(gfx::ui::WidgetCreateStruct& wcs) {
-    wcs.style = gfx::ui::WidgetStyle::Overlapped;
+    wcs.style = gfx::ui::WidgetStyle::OverlappedWindow;
 }
 
 GFX_INLINE void panitent::AppFrame::OnPaint(gfx::GraphicsContext& gc) {

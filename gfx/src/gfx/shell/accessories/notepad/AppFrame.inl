@@ -33,7 +33,7 @@ GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnSize(int newWidth,
 }
 
 GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::PreCreate(gfx::ui::WidgetCreateStruct& wcs) {
-    wcs.style = gfx::ui::WidgetStyle::Overlapped;
+    wcs.style = gfx::ui::WidgetStyle::OverlappedWindow;
 }
 
 GFX_INLINE void gfx::shell::accessories::notepad::AppFrame::OnPaint(gfx::GraphicsContext& gc) {

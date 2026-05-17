@@ -58,7 +58,7 @@ GFX_INLINE void AppFrame::OnSize(int newWidth, int newHeight) {
 }
 
 GFX_INLINE void AppFrame::PreCreate(gfx::ui::WidgetCreateStruct& wcs) {
-    wcs.style = gfx::ui::WidgetStyle::Overlapped;
+    wcs.style = gfx::ui::WidgetStyle::OverlappedWindow;
 }
 
 GFX_INLINE void AppFrame::OnPaint(gfx::GraphicsContext& gc) {
