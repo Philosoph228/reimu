@@ -101,74 +101,15 @@ GFX_INLINE void AppFrame::OnPaint(gfx::GraphicsContext& gc) {
 }
 
 GFX_INLINE void AppFrame::OnNcMouseMove(int x, int y) {
-    gfx::math::Rect rcClient = GetClientRect();
-
-    gfx::math::Point pt = {x, y};
-    gfx::ui::EnvBase::ClientToScreen(m_hwnd, pt);
-    int sx = pt.x;
-    int sy = pt.y;
-
-    if (m_isDragged) {
-        // Compute delta in the same coordinates space as GetWidgetRect().
-        // If x,y are client coords, convert them to screen coords first.
-        // Here we'll assume x,y are in screen coords; if not, call MapToScreen(x,y).
-
-        int dx = sx - m_lastMousePos.x;
-        int dy = sy - m_lastMousePos.y;
-
-        if (dx != 0 || dy != 0) {
-            // Get widget rect in screen coordinates
-            gfx::math::Rect rcWidget = GetWidgetRect(); // screen coords
-
-            // Apply delta to widget screen position
-            int newWidgetScreenX = rcWidget.x1 + dx;
-            int newWidgetScreenY = rcWidget.y1 + dy;
-
-            // If we have a parent, convert to parent-relative coords expected by SetWidgetPos
-            gfx::ui::WidgetImpl* pParent = GetParent();
-            int setX = newWidgetScreenX;
-            int setY = newWidgetScreenY;
-
-            if (pParent) {
-                gfx::math::Rect rcParent{};
-                gfx::ui::EnvBase::GetWidgetRect(pParent, rcParent);
-                setX = newWidgetScreenX - rcParent.x1;
-                setY = newWidgetScreenY - rcParent.y1;
-            }
-            // Update widget position relative to parent (or screen if no parent)
-            gfx::ui::EnvBase::SetWidgetPos(m_hwnd, setX, setY);
-
-            // remember last mouse in the same coords as x,y (screen coords here)
-            m_lastMousePos = {sx, sy};
-        }
-    }
-
-    Invalidate();
+    Widget::OnNcMouseMove(x, y);
 }
 
 GFX_INLINE void AppFrame::OnNcMouseDown(int x, int y) {
-    using namespace gfx::ui;
-
-    EnvBase::SetCapture(m_hwnd);
-
-    m_isPressed = true;
-    m_isDragged = true;
-
-    gfx::math::Point pt = {x, y};
-    EnvBase::ClientToScreen(m_hwnd, pt);
-    m_lastMousePos = {pt.x, pt.y};
-    Invalidate();
+    Widget::OnNcMouseDown(x, y);
 }
 
 GFX_INLINE void AppFrame::OnNcMouseUp(int x, int y) {
-    using namespace gfx::ui;
-
-    m_isPressed = false;
-    m_isDragged = false;
-
-    EnvBase::ReleaseCapture();
-
-    Invalidate();
+    Widget::OnNcMouseUp(x, y);
 }
 
 GFX_INLINE std::vector<gfx::math::Point> AppFrame::generateRandomPoints(int N, int width, int height) {

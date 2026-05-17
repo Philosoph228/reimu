@@ -284,9 +284,57 @@ GFX_INLINE void Widget::OnPaint(gfx::GraphicsContext& gc) {
     gc.SetColor(prevColor);
 }
 
-GFX_INLINE void Widget::OnNcMouseMove(int xLocal, int yLocal) {}
-GFX_INLINE void Widget::OnNcMouseUp(int xLocal, int yLocal) {}
-GFX_INLINE void Widget::OnNcMouseDown(int xLocal, int yLocal) {}
+GFX_INLINE void Widget::OnNcMouseMove(int xLocal, int yLocal) {
+    if (!m_isNcDragging) {
+        return;
+    }
+
+    gfx::math::Rect rcWidget = GetWidgetRect();
+    gfx::math::Point mouseScreenPos{rcWidget.x1 + xLocal, rcWidget.y1 + yLocal};
+    int dx = mouseScreenPos.x - m_lastNcMouseScreenPos.x;
+    int dy = mouseScreenPos.y - m_lastNcMouseScreenPos.y;
+
+    if (dx == 0 && dy == 0) {
+        return;
+    }
+
+    int newWidgetScreenX = rcWidget.x1 + dx;
+    int newWidgetScreenY = rcWidget.y1 + dy;
+    int setX = newWidgetScreenX;
+    int setY = newWidgetScreenY;
+
+    if (WidgetImpl* parent = GetParent()) {
+        gfx::math::Point parentClientScreen{0, 0};
+        EnvBase::ClientToScreen(parent, parentClientScreen);
+        setX -= parentClientScreen.x;
+        setY -= parentClientScreen.y;
+    }
+
+    SetWidgetPos(setX, setY);
+    m_lastNcMouseScreenPos = mouseScreenPos;
+    Invalidate();
+}
+
+GFX_INLINE void Widget::OnNcMouseUp(int xLocal, int yLocal) {
+    if (!m_isNcDragging) {
+        return;
+    }
+
+    m_isNcDragging = false;
+    EnvBase::ReleaseCapture();
+    Invalidate();
+}
+
+GFX_INLINE void Widget::OnNcMouseDown(int xLocal, int yLocal) {
+    if (!(GetStyle() & WidgetStyle::Overlapped)) {
+        return;
+    }
+
+    gfx::math::Rect rcWidget = GetWidgetRect();
+    m_lastNcMouseScreenPos = {rcWidget.x1 + xLocal, rcWidget.y1 + yLocal};
+    m_isNcDragging = EnvBase::SetCapture(m_hwnd);
+    Invalidate();
+}
 GFX_INLINE void Widget::OnMouseMove(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseUp(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseDown(int xLocal, int yLocal) {}

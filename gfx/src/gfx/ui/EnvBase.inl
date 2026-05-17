@@ -46,22 +46,52 @@ GFX_INLINE void EnvBase::Draw(gfx::GraphicsContext& gc, Region updateRegion) {
 GFX_INLINE void EnvBase::FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen) {
 
     if (auto captureTarget = s_pCurrentCapture.lock()) {
-        captureTarget->FireMouseEvent(type, xScreen, yScreen);
+        if (IsWidgetValid(captureTarget.get()) && captureTarget->IsVisible()) {
+            captureTarget->FireMouseEvent(type, xScreen, yScreen);
+        } else {
+            ReleaseCapture();
+        }
+        return;
     }
 
     std::vector<std::shared_ptr<WidgetImpl>> snapshot;
     snapshot = m_topLevelWidgets;
 
-
     for (auto it = snapshot.rbegin(); it != snapshot.rend(); ++it) {
         WidgetImpl* topLevel = it->get();
+
+        if (!topLevel || !topLevel->IsVisible()) {
+            continue;
+        }
 
         if (!topLevel->m_rcWidget.IsPointIn({xScreen, yScreen})) {
             continue;
         }
 
+        if (type == InternalMouseEventType::Down) {
+            BringWidgetToFront(topLevel);
+        }
+
         topLevel->FireMouseEvent(type, xScreen, yScreen);
+        return;
     }
+}
+
+GFX_INLINE void EnvBase::BringWidgetToFront(WidgetImpl* pInternalWidget) {
+    if (!IsWidgetValid(pInternalWidget)) {
+        return;
+    }
+
+    auto it = std::find_if(m_topLevelWidgets.begin(), m_topLevelWidgets.end(),
+        [&](const std::shared_ptr<WidgetImpl>& widget) { return widget.get() == pInternalWidget; });
+    if (it == m_topLevelWidgets.end() || std::next(it) == m_topLevelWidgets.end()) {
+        return;
+    }
+
+    auto widget = *it;
+    m_topLevelWidgets.erase(it);
+    m_topLevelWidgets.push_back(widget);
+    InvalidateWidget(pInternalWidget);
 }
 
 GFX_INLINE void EnvBase::InvalidateWidget(WidgetImpl* pInternalWidget) {

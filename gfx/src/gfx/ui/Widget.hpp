@@ -57,6 +57,9 @@ protected:
     GfxAppBase* m_pApp;
 
 private:
+    bool m_isNcDragging = false;
+    math::Point m_lastNcMouseScreenPos{0, 0};
+
     static Widget* m_currentWidget;
 };
 

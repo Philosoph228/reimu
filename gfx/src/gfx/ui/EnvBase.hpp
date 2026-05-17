@@ -26,6 +26,7 @@ public:
     static void ReleaseCapture();
     static void Draw(gfx::GraphicsContext& gc, Region updateRegion);
     static void FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
+    static void BringWidgetToFront(WidgetImpl* pInternalWidget);
     static void InvalidateWidget(WidgetImpl* pInternalWidget);
     static bool IsWidgetValid(WidgetImpl* pInternalWidget);
     static WidgetImpl* CreateWidget(WidgetProc pWidgetProc, std::string text, unsigned int style, int x, int y, int cx,
