@@ -144,11 +144,15 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
+    <ClInclude Include="src\gfx\shell\ShellApp.hpp" />
     <ClInclude Include="src\MyGfxApp\AppFrame.inl">
       <FileType>Document</FileType>
     </ClInclude>
     <ClInclude Include="src\MyGfxApp\GfxEdit.hpp" />
     <ClInclude Include="src\MyGfxApp\GfxListView.inl" />
+    <ClInclude Include="src\gfx\shell\GfxShell.hpp" />
+    <ClInclude Include="src\gfx\shell\GfxStart.hpp" />
+    <ClInclude Include="src\gfx\shell\GfxTaskbar.hpp" />
     <ClInclude Include="src\MyGfxApp\MyGfxApp.inl" />
     <ClCompile Include="src\precomp.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -294,6 +298,8 @@
     <ClInclude Include="src\MyGfxApp\AppFrame.hpp" />
     <ClInclude Include="src\MyGfxApp\GfxListView.hpp" />
     <ClInclude Include="src\MyGfxApp\MyGfxApp.hpp" />
+    <ClInclude Include="src\panitent\AppFrame.hpp" />
+    <ClInclude Include="src\panitent\PanitentApp.hpp" />
     <ClInclude Include="src\precomp.hpp" />
     <ClInclude Include="src\win32glue.hpp" />
     <ClInclude Include="src\win32\Base.h" />
@@ -351,9 +357,15 @@
     </ClInclude>
     <None Include=".clang-format" />
     <None Include="cpp.hint" />
+    <None Include="src\gfx\shell\ShellApp.inl" />
     <None Include="src\gfx\ui\widgets\Button2.inl" />
     <None Include="src\gfx\ui\widgets\Spinner2.inl" />
     <None Include="src\MyGfxApp\GfxEdit.inl" />
+    <None Include="src\gfx\shell\GfxShell.inl" />
+    <None Include="src\gfx\shell\GfxStart.inl" />
+    <None Include="src\gfx\shell\GfxTaskbar.inl" />
+    <None Include="src\panitent\AppFrame.inl" />
+    <None Include="src\panitent\PanitentApp.inl" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

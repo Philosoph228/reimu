@@ -24,6 +24,7 @@ protected:
     void PreRegisterClass(WNDCLASSEX& wcex) override;
 
     void OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) override;
+    void OnSize(UINT message, UINT type, SIZE size) override;
     BOOL OnDestroy() override;
     void OnLButtonDown(int x, int y, UINT keyFlags);
     void OnLButtonUp(int x, int y, UINT keyFlags);
@@ -32,7 +33,9 @@ protected:
 
     LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 
+    bool NotifyDisplayChange(gfx::ui::WidgetImpl* pWidgetImpl, void* lParam);
+
 private:
-    std::shared_ptr<MyGfxApp> m_gfxApp;
+    // std::shared_ptr<MyGfxApp> m_gfxApp;
     std::shared_ptr<Win32CanvasHost> m_canvasHost;
 };

@@ -215,6 +215,24 @@
     <ClInclude Include="src\MyGfxApp\GfxEdit.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\gfx\shell\GfxShell.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\shell\GfxTaskbar.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\shell\GfxStart.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\panitent\AppFrame.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\panitent\PanitentApp.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\shell\ShellApp.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="src\gfx\ui\widgets\Button2.inl">
@@ -228,5 +246,23 @@
     </None>
     <None Include=".clang-format" />
     <None Include="cpp.hint" />
+    <None Include="src\gfx\shell\GfxShell.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\gfx\shell\GfxTaskbar.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\gfx\shell\GfxStart.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\panitent\AppFrame.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\panitent\PanitentApp.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\gfx\shell\ShellApp.inl">
+      <Filter>Header Files</Filter>
+    </None>
   </ItemGroup>
 </Project>

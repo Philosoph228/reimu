@@ -39,6 +39,7 @@ GFX_INLINE gfx::ui::WidgetImpl* AppFrame::Create(gfx::ui::WidgetImpl* hParent) {
 }
 
 GFX_INLINE void AppFrame::OnCreate() {
+    SetText("Explorer");
     m_points = this->generateRandomPoints(32, 400, 400);
     m_edges = this->generateEdges(m_points, 4);
 }

@@ -4,8 +4,11 @@
 #include <gfx/ui/EnvBase.hpp> // Using EnvBase
 
 #include "MyGfxApp/MyGfxApp.hpp"
+#include "panitent/PanitentApp.hpp"
 #include "win32/Window.h"
 #include "win32glue.hpp"
+
+#include "gfx/shell/ShellApp.hpp"
 
 // Win32CanvasHost
 Win32CanvasHost::Win32CanvasHost(HWND hwnd)
@@ -27,9 +30,19 @@ void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
 }
 
 void GfxHostWnd::OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) {
-    m_gfxApp = std::make_shared<MyGfxApp>();
+
+    gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::ShellApp>());
+    gfx::ui::EnvBase::RunApp(std::make_unique<MyGfxApp>());
+
     m_canvasHost = std::make_shared<Win32CanvasHost>(hwnd);
     gfx::ui::EnvBase::SetCanvasHost(m_canvasHost.get());
+}
+
+void GfxHostWnd::OnSize(UINT message, UINT type, SIZE size) {
+    // NotifyDisplayChange();
+    gfx::ui::EnvBase::EnumWindows(std::bind(&GfxHostWnd::NotifyDisplayChange, this, std::placeholders::_1, std::placeholders::_2), 0);
+
+    Window::OnSize(message, type, size);
 }
 
 BOOL GfxHostWnd::OnDestroy() {
@@ -86,4 +99,23 @@ LRESULT GfxHostWnd::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     }
 
     return DefaultWndProc(hWnd, message, wParam, lParam);
+}
+
+bool GfxHostWnd::NotifyDisplayChange(gfx::ui::WidgetImpl* pWidgetImpl, void* lParam) {
+    if (pWidgetImpl) {
+        RECT rcClient{};
+        GetClientRect(&rcClient);
+
+        int displayWidth = rcClient.right;
+        int displayHeight = rcClient.bottom;
+
+        void* displayDimLParam = gfx::ui::GfxMakeLParam(displayWidth, displayHeight);
+
+        gfx::ui::EnvBase::SendMessage(pWidgetImpl, gfx::ui::WidgetMessage::DisplayChange, reinterpret_cast<void*>(32),
+            displayDimLParam);
+
+        return true;
+    }
+
+    return false;
 }
