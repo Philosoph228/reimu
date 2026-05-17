@@ -340,6 +340,11 @@ GFX_INLINE void Widget::OnMouseUp(int xLocal, int yLocal) {}
 GFX_INLINE void Widget::OnMouseDown(int xLocal, int yLocal) {}
 
 GFX_INLINE void Widget::OnDisplayChange(int newColorDepth, int newDisplayWidth, int newDisplayHeight) {}
+GFX_INLINE void Widget::OnSetFocus() {}
+GFX_INLINE void Widget::OnKillFocus() {}
+GFX_INLINE void Widget::OnKeyDown(const KeyEvent& event) {}
+GFX_INLINE void Widget::OnKeyUp(const KeyEvent& event) {}
+GFX_INLINE void Widget::OnChar(const CharEvent& event) {}
 
 GFX_INLINE void Widget::Invalidate() {
     EnvBase::InvalidateWidget(m_hwnd);
@@ -472,6 +477,38 @@ GFX_INLINE int Widget::WidgetProc(WidgetImpl* hwnd, WidgetMessage message, void*
         int32_t newDisplayWidth = static_cast<int32_t>(GfxLoWord(lParam));
         int32_t newDisplayHeight = static_cast<int32_t>(GfxHiWord(lParam));
         OnDisplayChange(newColorDepth, newDisplayWidth, newDisplayHeight);
+        return 0;
+    }
+
+    case WidgetMessage::SetFocus:
+        OnSetFocus();
+        return 0;
+
+    case WidgetMessage::KillFocus:
+        OnKillFocus();
+        return 0;
+
+    case WidgetMessage::KeyDown: {
+        KeyEvent* event = reinterpret_cast<KeyEvent*>(wParam);
+        if (event) {
+            OnKeyDown(*event);
+        }
+        return 0;
+    }
+
+    case WidgetMessage::KeyUp: {
+        KeyEvent* event = reinterpret_cast<KeyEvent*>(wParam);
+        if (event) {
+            OnKeyUp(*event);
+        }
+        return 0;
+    }
+
+    case WidgetMessage::Char: {
+        CharEvent* event = reinterpret_cast<CharEvent*>(wParam);
+        if (event) {
+            OnChar(*event);
+        }
         return 0;
     }
     }

@@ -65,6 +65,10 @@ GFX_INLINE int WidgetImpl::DefWidgetProc(WidgetImpl* pWidgetImpl, WidgetMessage 
 }
 
 GFX_INLINE void WidgetImpl::Draw(GraphicsContext& gc, Region updateRegion) {
+    if (!IsVisible()) {
+        return;
+    }
+
     // Update client layout first
     RecalcClientRect();
 
@@ -78,7 +82,9 @@ GFX_INLINE void WidgetImpl::Draw(GraphicsContext& gc, Region updateRegion) {
 
     // Request children redraw
     for (const auto& child : m_children) {
-        child->Draw(gc, updateRegion);
+        if (child) {
+            child->Draw(gc, updateRegion);
+        }
     }
 }
 
@@ -173,11 +179,32 @@ GFX_INLINE bool WidgetImpl::ContainsPoint(math::Point ptScreen) {
     return m_rcClient.IsPointIn(ptScreen);
 }
 
+GFX_INLINE WidgetImpl* WidgetImpl::FindMouseTarget(int xScreen, int yScreen) {
+    for (auto it = m_children.rbegin(); it != m_children.rend(); ++it) {
+        WidgetImpl* child = it->get();
+        if (!child || !child->IsVisible()) {
+            continue;
+        }
+
+        if (child->ContainsPoint(xScreen, yScreen)) {
+            if (WidgetImpl* target = child->FindMouseTarget(xScreen, yScreen)) {
+                return target;
+            }
+        }
+    }
+
+    if (m_rcWidget.IsPointIn(xScreen, yScreen)) {
+        return this;
+    }
+
+    return nullptr;
+}
+
 GFX_INLINE bool WidgetImpl::FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen) {
     // Dispatch to children first (highest Z-order)
     for (auto it = m_children.rbegin(); it != m_children.rend(); ++it) {
         WidgetImpl* child = it->get();
-        if (!child)
+        if (!child || !child->IsVisible())
             continue;
 
         if (child->ContainsPoint(xScreen, yScreen) && child->FireMouseEvent(type, xScreen, yScreen)) {

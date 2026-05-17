@@ -10,6 +10,69 @@
 
 #include "gfx/shell/ShellApp.hpp"
 
+namespace {
+
+gfx::ui::KeyEvent MakeKeyEvent(UINT virtualKey, LPARAM lParam) {
+    return {
+        static_cast<uint32_t>(virtualKey),
+        (::GetKeyState(VK_SHIFT) & 0x8000) != 0,
+        (::GetKeyState(VK_CONTROL) & 0x8000) != 0,
+        (::GetKeyState(VK_MENU) & 0x8000) != 0,
+        (lParam & (1 << 30)) != 0,
+    };
+}
+
+std::string Utf8FromCodepoint(uint32_t codepoint) {
+    std::string result;
+
+    if (codepoint <= 0x7F) {
+        result.push_back(static_cast<char>(codepoint));
+    } else if (codepoint <= 0x7FF) {
+        result.push_back(static_cast<char>(0xC0 | (codepoint >> 6)));
+        result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    } else if (codepoint <= 0xFFFF) {
+        result.push_back(static_cast<char>(0xE0 | (codepoint >> 12)));
+        result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+        result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    } else if (codepoint <= 0x10FFFF) {
+        result.push_back(static_cast<char>(0xF0 | (codepoint >> 18)));
+        result.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
+        result.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+        result.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+    }
+
+    return result;
+}
+
+bool TryMakeCharEvent(WPARAM wParam, gfx::ui::CharEvent& event) {
+    static wchar_t pendingHighSurrogate = 0;
+
+    wchar_t ch = static_cast<wchar_t>(wParam);
+    if (ch >= 0xD800 && ch <= 0xDBFF) {
+        pendingHighSurrogate = ch;
+        return false;
+    }
+
+    uint32_t codepoint = static_cast<uint32_t>(ch);
+    if (ch >= 0xDC00 && ch <= 0xDFFF) {
+        if (!pendingHighSurrogate) {
+            return false;
+        }
+
+        codepoint = 0x10000 + (((static_cast<uint32_t>(pendingHighSurrogate) - 0xD800) << 10)
+                                  | (static_cast<uint32_t>(ch) - 0xDC00));
+        pendingHighSurrogate = 0;
+    } else {
+        pendingHighSurrogate = 0;
+    }
+
+    event.codepoint = codepoint;
+    event.utf8 = Utf8FromCodepoint(codepoint);
+    return !event.utf8.empty();
+}
+
+} // namespace
+
 // Win32CanvasHost
 Win32CanvasHost::Win32CanvasHost(HWND hwnd)
     : m_hwnd(hwnd) {}
@@ -55,11 +118,27 @@ void GfxHostWnd::OnMouseMove(int x, int y, UINT keyFlags) {
 }
 
 void GfxHostWnd::OnLButtonDown(int x, int y, UINT keyFlags) {
+    ::SetFocus(GetHWND());
     gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Down, x, y);
 }
 
 void GfxHostWnd::OnLButtonUp(int x, int y, UINT keyFlags) {
     gfx::ui::EnvBase::FireMouseEvent(gfx::ui::InternalMouseEventType::Up, x, y);
+}
+
+void GfxHostWnd::OnKeyDown(UINT virtualKey, LPARAM lParam) {
+    gfx::ui::EnvBase::FireKeyDown(MakeKeyEvent(virtualKey, lParam));
+}
+
+void GfxHostWnd::OnKeyUp(UINT virtualKey, LPARAM lParam) {
+    gfx::ui::EnvBase::FireKeyUp(MakeKeyEvent(virtualKey, lParam));
+}
+
+void GfxHostWnd::OnChar(WPARAM wParam, LPARAM lParam) {
+    gfx::ui::CharEvent event{};
+    if (TryMakeCharEvent(wParam, event)) {
+        gfx::ui::EnvBase::FireChar(event);
+    }
 }
 
 void GfxHostWnd::OnPaint(HDC hdc, PPAINTSTRUCT pps) {
@@ -95,6 +174,21 @@ LRESULT GfxHostWnd::WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
     case WM_LBUTTONUP:
         OnLButtonUp(static_cast<int>(static_cast<short>(LOWORD(lParam))),
             static_cast<int>(static_cast<short>(HIWORD(lParam))), static_cast<UINT>(wParam));
+        return 0;
+    case WM_KEYDOWN:
+        OnKeyDown(static_cast<UINT>(wParam), lParam);
+        return 0;
+    case WM_SYSKEYDOWN:
+        OnKeyDown(static_cast<UINT>(wParam), lParam);
+        break;
+    case WM_KEYUP:
+        OnKeyUp(static_cast<UINT>(wParam), lParam);
+        return 0;
+    case WM_SYSKEYUP:
+        OnKeyUp(static_cast<UINT>(wParam), lParam);
+        break;
+    case WM_CHAR:
+        OnChar(wParam, lParam);
         return 0;
     }
 

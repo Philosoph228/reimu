@@ -29,6 +29,9 @@ protected:
     void OnLButtonDown(int x, int y, UINT keyFlags);
     void OnLButtonUp(int x, int y, UINT keyFlags);
     void OnMouseMove(int x, int y, UINT keyFlags);
+    void OnKeyDown(UINT virtualKey, LPARAM lParam);
+    void OnKeyUp(UINT virtualKey, LPARAM lParam);
+    void OnChar(WPARAM wParam, LPARAM lParam);
     void OnPaint(HDC hdc, PPAINTSTRUCT pps) override;
 
     LRESULT WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);

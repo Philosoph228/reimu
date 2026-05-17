@@ -26,6 +26,9 @@ public:
     static void ReleaseCapture();
     static void Draw(gfx::GraphicsContext& gc, Region updateRegion);
     static void FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
+    static bool FireKeyDown(KeyEvent event);
+    static bool FireKeyUp(KeyEvent event);
+    static bool FireChar(CharEvent event);
     static void BringWidgetToFront(WidgetImpl* pInternalWidget);
     static void InvalidateWidget(WidgetImpl* pInternalWidget);
     static bool IsWidgetValid(WidgetImpl* pInternalWidget);
@@ -49,6 +52,11 @@ public:
     static void SetWidgetStyle(WidgetImpl* pInternalWidget, unsigned long newStyle);
     static std::string GetWidgetText(WidgetImpl* pInternalWidget);
     static void SetWidgetText(WidgetImpl* pInternalWidget, std::string newText);
+    static bool SetFocus(WidgetImpl* pInternalWidget);
+    static void ClearFocus();
+    static WidgetImpl* GetFocus();
+    static std::string GetClipboardText();
+    static bool SetClipboardText(const std::string& text);
     static void EnumWindows(std::function<bool(WidgetImpl*, void*)> lpEnumFunc, void* lParam);
     static void RunApp(std::unique_ptr<gfx::GfxAppBase> app);
 
@@ -57,6 +65,7 @@ private:
     static WidgetRegistry m_widgetRegistry;
     static CanvasHost* s_pCanvasHost;
     static std::weak_ptr<WidgetImpl> s_pCurrentCapture;
+    static std::weak_ptr<WidgetImpl> s_pCurrentFocus;
     static std::vector<std::unique_ptr<gfx::GfxAppBase>> s_apps;
 };
 

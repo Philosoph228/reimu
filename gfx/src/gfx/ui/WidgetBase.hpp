@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstdint>
+#include <string>
+
 namespace gfx {
 namespace ui {
 
@@ -21,6 +24,11 @@ enum class WidgetMessage {
     MouseDown,
     MouseUp,
     DisplayChange,
+    SetFocus,
+    KillFocus,
+    KeyDown,
+    KeyUp,
+    Char,
 };
 
 enum class InternalMouseEventType {
@@ -28,6 +36,19 @@ enum class InternalMouseEventType {
     Move,
     Down,
     Up
+};
+
+struct KeyEvent {
+    uint32_t virtualKey = 0;
+    bool shift = false;
+    bool ctrl = false;
+    bool alt = false;
+    bool repeat = false;
+};
+
+struct CharEvent {
+    uint32_t codepoint = 0;
+    std::string utf8;
 };
 
 class WidgetStyle {

@@ -44,6 +44,7 @@ private:
     bool ContainsPoint(int xScreen, int yScreen);
     bool ContainsPoint(math::Point ptScreen);
 
+    WidgetImpl* FindMouseTarget(int xScreen, int yScreen);
     bool FireMouseEvent(InternalMouseEventType type, int xScreen, int yScreen);
 
     void SetSize(math::SizeI newSize);

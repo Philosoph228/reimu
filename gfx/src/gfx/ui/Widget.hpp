@@ -39,6 +39,11 @@ public:
     virtual void OnMouseUp(int xLocal, int yLocal);
     virtual void OnMouseDown(int xLocal, int yLocal);
     virtual void OnDisplayChange(int newColorDepth, int newDisplayWidth, int newDisplayHeight);
+    virtual void OnSetFocus();
+    virtual void OnKillFocus();
+    virtual void OnKeyDown(const KeyEvent& event);
+    virtual void OnKeyUp(const KeyEvent& event);
+    virtual void OnChar(const CharEvent& event);
     void Invalidate();
     unsigned int GetStyle() const;
     void SetStyle(unsigned int newStyle) const;

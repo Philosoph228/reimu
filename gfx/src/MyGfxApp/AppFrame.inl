@@ -32,6 +32,9 @@ GFX_INLINE gfx::ui::WidgetImpl* AppFrame::Create(gfx::ui::WidgetImpl* hParent) {
     m_listView.SetParent(hAppFrame);
 
     // m_spinner.Show(true);
+    m_btnBack.Show(true);
+    m_btnForward.Show(true);
+    m_edit.Show(true);
     m_btnGo.Show(true);
     m_listView.Show(true);
 

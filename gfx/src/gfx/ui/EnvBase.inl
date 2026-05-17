@@ -12,6 +12,43 @@
 namespace gfx {
 namespace ui {
 
+#ifdef _WIN32
+namespace {
+
+GFX_INLINE std::wstring Utf8ToWide(const std::string& text) {
+    if (text.empty()) {
+        return {};
+    }
+
+    int length = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+    if (length <= 0) {
+        return {};
+    }
+
+    std::wstring wide(static_cast<size_t>(length), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), wide.data(), length);
+    return wide;
+}
+
+GFX_INLINE std::string WideToUtf8(const wchar_t* text) {
+    if (!text || !*text) {
+        return {};
+    }
+
+    int length = WideCharToMultiByte(CP_UTF8, 0, text, -1, nullptr, 0, nullptr, nullptr);
+    if (length <= 1) {
+        return {};
+    }
+
+    std::string utf8(static_cast<size_t>(length), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, text, -1, utf8.data(), length, nullptr, nullptr);
+    utf8.pop_back();
+    return utf8;
+}
+
+} // namespace
+#endif
+
 GFX_INLINE void EnvBase::SetCanvasHost(CanvasHost* pCanvasHost) {
     s_pCanvasHost = pCanvasHost;
 }
@@ -39,7 +76,9 @@ GFX_INLINE void EnvBase::ReleaseCapture() {
 
 GFX_INLINE void EnvBase::Draw(gfx::GraphicsContext& gc, Region updateRegion) {
     for (const auto& widget : m_topLevelWidgets) {
-        widget->Draw(gc, updateRegion);
+        if (widget && widget->IsVisible()) {
+            widget->Draw(gc, updateRegion);
+        }
     }
 }
 
@@ -70,11 +109,54 @@ GFX_INLINE void EnvBase::FireMouseEvent(InternalMouseEventType type, int xScreen
 
         if (type == InternalMouseEventType::Down) {
             BringWidgetToFront(topLevel);
+            if (WidgetImpl* target = topLevel->FindMouseTarget(xScreen, yScreen)) {
+                SetFocus(target);
+            }
         }
 
         topLevel->FireMouseEvent(type, xScreen, yScreen);
         return;
     }
+
+    if (type == InternalMouseEventType::Down) {
+        ClearFocus();
+    }
+}
+
+GFX_INLINE bool EnvBase::FireKeyDown(KeyEvent event) {
+    if (auto focusTarget = s_pCurrentFocus.lock()) {
+        if (IsWidgetValid(focusTarget.get()) && focusTarget->IsVisible()) {
+            SendMessage(focusTarget.get(), WidgetMessage::KeyDown, &event, nullptr);
+            return true;
+        }
+    }
+
+    ClearFocus();
+    return false;
+}
+
+GFX_INLINE bool EnvBase::FireKeyUp(KeyEvent event) {
+    if (auto focusTarget = s_pCurrentFocus.lock()) {
+        if (IsWidgetValid(focusTarget.get()) && focusTarget->IsVisible()) {
+            SendMessage(focusTarget.get(), WidgetMessage::KeyUp, &event, nullptr);
+            return true;
+        }
+    }
+
+    ClearFocus();
+    return false;
+}
+
+GFX_INLINE bool EnvBase::FireChar(CharEvent event) {
+    if (auto focusTarget = s_pCurrentFocus.lock()) {
+        if (IsWidgetValid(focusTarget.get()) && focusTarget->IsVisible()) {
+            SendMessage(focusTarget.get(), WidgetMessage::Char, &event, nullptr);
+            return true;
+        }
+    }
+
+    ClearFocus();
+    return false;
 }
 
 GFX_INLINE void EnvBase::BringWidgetToFront(WidgetImpl* pInternalWidget) {
@@ -136,6 +218,13 @@ GFX_INLINE WidgetImpl* EnvBase::CreateWidget(WidgetProc pWidgetProc, std::string
 GFX_INLINE void EnvBase::DestroyWidget(WidgetImpl* pInternalWidget) {
     if (!pInternalWidget || !IsWidgetValid(pInternalWidget)) {
         return;
+    }
+
+    if (s_pCurrentCapture.lock().get() == pInternalWidget) {
+        ReleaseCapture();
+    }
+    if (s_pCurrentFocus.lock().get() == pInternalWidget) {
+        ClearFocus();
     }
 
     SendMessage(pInternalWidget, WidgetMessage::Destroy, 0, 0);
@@ -352,6 +441,123 @@ GFX_INLINE void EnvBase::SetWidgetText(WidgetImpl* pInternalWidget, std::string 
     pInternalWidget->m_text = newText;
 }
 
+GFX_INLINE bool EnvBase::SetFocus(WidgetImpl* pInternalWidget) {
+    if (!pInternalWidget || !IsWidgetValid(pInternalWidget)) {
+        ClearFocus();
+        return false;
+    }
+
+    auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!shWidget) {
+        ClearFocus();
+        return false;
+    }
+
+    if (auto current = s_pCurrentFocus.lock()) {
+        if (current.get() == pInternalWidget) {
+            return true;
+        }
+
+        if (IsWidgetValid(current.get())) {
+            SendMessage(current.get(), WidgetMessage::KillFocus, pInternalWidget, nullptr);
+            InvalidateWidget(current.get());
+        }
+    }
+
+    s_pCurrentFocus = shWidget;
+    SendMessage(pInternalWidget, WidgetMessage::SetFocus, nullptr, nullptr);
+    InvalidateWidget(pInternalWidget);
+    return true;
+}
+
+GFX_INLINE void EnvBase::ClearFocus() {
+    if (auto current = s_pCurrentFocus.lock()) {
+        s_pCurrentFocus.reset();
+        if (IsWidgetValid(current.get())) {
+            SendMessage(current.get(), WidgetMessage::KillFocus, nullptr, nullptr);
+            InvalidateWidget(current.get());
+        }
+    } else {
+        s_pCurrentFocus.reset();
+    }
+}
+
+GFX_INLINE WidgetImpl* EnvBase::GetFocus() {
+    if (auto current = s_pCurrentFocus.lock()) {
+        if (IsWidgetValid(current.get())) {
+            return current.get();
+        }
+    }
+
+    return nullptr;
+}
+
+GFX_INLINE std::string EnvBase::GetClipboardText() {
+#ifdef _WIN32
+    if (!OpenClipboard(nullptr)) {
+        return {};
+    }
+
+    HANDLE hData = GetClipboardData(CF_UNICODETEXT);
+    if (!hData) {
+        CloseClipboard();
+        return {};
+    }
+
+    const wchar_t* text = static_cast<const wchar_t*>(GlobalLock(hData));
+    std::string result = WideToUtf8(text);
+    if (text) {
+        GlobalUnlock(hData);
+    }
+    CloseClipboard();
+    return result;
+#else
+    return {};
+#endif
+}
+
+GFX_INLINE bool EnvBase::SetClipboardText(const std::string& text) {
+#ifdef _WIN32
+    std::wstring wide = Utf8ToWide(text);
+    if (!OpenClipboard(nullptr)) {
+        return false;
+    }
+
+    if (!EmptyClipboard()) {
+        CloseClipboard();
+        return false;
+    }
+
+    size_t bytes = (wide.size() + 1) * sizeof(wchar_t);
+    HGLOBAL hData = GlobalAlloc(GMEM_MOVEABLE, bytes);
+    if (!hData) {
+        CloseClipboard();
+        return false;
+    }
+
+    void* target = GlobalLock(hData);
+    if (!target) {
+        GlobalFree(hData);
+        CloseClipboard();
+        return false;
+    }
+
+    std::memcpy(target, wide.c_str(), bytes);
+    GlobalUnlock(hData);
+
+    if (!SetClipboardData(CF_UNICODETEXT, hData)) {
+        GlobalFree(hData);
+        CloseClipboard();
+        return false;
+    }
+
+    CloseClipboard();
+    return true;
+#else
+    return false;
+#endif
+}
+
 GFX_INLINE void EnvBase::EnumWindows(std::function<bool(WidgetImpl*, void*)> lpEnumFunc, void* lParam) {
     for (const auto& widget : m_topLevelWidgets) {
         if (!widget)
@@ -371,6 +577,7 @@ GFX_INLINE std::vector<std::shared_ptr<WidgetImpl>> EnvBase::m_topLevelWidgets;
 GFX_INLINE WidgetRegistry EnvBase::m_widgetRegistry;
 GFX_INLINE CanvasHost* EnvBase::s_pCanvasHost = nullptr;
 GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pCurrentCapture;
+GFX_INLINE std::weak_ptr<WidgetImpl> EnvBase::s_pCurrentFocus;
 GFX_INLINE std::vector<std::unique_ptr<gfx::GfxAppBase>> EnvBase::s_apps;
 
 } // namespace ui
