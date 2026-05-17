@@ -43,6 +43,8 @@ public:
     Depth GetDepth() const;
     size_t RowStride() const;
     uint8_t* Data() const;
+
+    // Public uint32 color values use 0xRRGGBBAA; Bpp32 storage stays BGRA for Win32 DIBs.
     uint32_t GetPixel(int x, int y) const;
     void SetPixel(int x, int y, uint32_t color);
     void SetPixel(int x, int y, uint8_t r, uint8_t g, uint8_t b, uint8_t a = 255);

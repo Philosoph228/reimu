@@ -140,8 +140,7 @@ GFX_INLINE void GraphicsContext::DrawBitmap(const Bitmap& bm, int x, int y, int 
             uint32_t src = bm.GetPixel(i + xOff, j + yOff);
 
             if (stencil) {
-                // if source pixel has non-zero alpha (adjust mask if needed)
-                if ((src & 0xFFFFFF00) != 0) { // test alpha != 0
+                if ((src & 0x000000FF) != 0) {
                     m_bitmap->PaintPixel(x + i, y + j, m_color);
                 }
                 // else: transparent, skip

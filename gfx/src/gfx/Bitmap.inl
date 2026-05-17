@@ -122,7 +122,7 @@ GFX_INLINE uint32_t Bitmap::GetPixel(int x, int y) const {
         uint8_t g = row[idx + 1]; // G
         uint8_t r = row[idx + 2]; // R
         uint8_t a = row[idx + 3]; // A
-        return (a << 24) | (r << 16) | (g << 8) | b;
+        return (r << 24) | (g << 16) | (b << 8) | a;
     }
     }
 }
