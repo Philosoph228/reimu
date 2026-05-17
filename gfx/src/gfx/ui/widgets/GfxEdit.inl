@@ -1,6 +1,8 @@
-#include "precomp.hpp"
+#pragma once
 
-#include "GfxEdit.hpp"
+namespace gfx {
+namespace ui {
+namespace widgets {
 
 GFX_INLINE void GfxEdit::OnCreate() {
 }
@@ -27,3 +29,7 @@ GFX_INLINE void GfxEdit::OnPaint(gfx::GraphicsContext& gc) {
 
 GFX_INLINE void GfxEdit::OnMouseDown(int x, int y) {
 }
+
+} // namespace widgets
+} // namespace ui
+} // namespace gfx

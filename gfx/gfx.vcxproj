@@ -148,8 +148,6 @@
     <ClInclude Include="src\MyGfxApp\AppFrame.inl">
       <FileType>Document</FileType>
     </ClInclude>
-    <ClInclude Include="src\MyGfxApp\GfxEdit.hpp" />
-    <ClInclude Include="src\MyGfxApp\GfxListView.inl" />
     <ClInclude Include="src\gfx\shell\GfxShell.hpp" />
     <ClInclude Include="src\gfx\shell\GfxStart.hpp" />
     <ClInclude Include="src\gfx\shell\GfxTaskbar.hpp" />
@@ -294,9 +292,10 @@
     <ClInclude Include="src\gfx\ui\WidgetMap.hpp" />
     <ClInclude Include="src\gfx\ui\WidgetRegistry.hpp" />
     <ClInclude Include="src\gfx\ui\widgets\Button2.hpp" />
+    <ClInclude Include="src\gfx\ui\widgets\GfxEdit.hpp" />
+    <ClInclude Include="src\gfx\ui\widgets\GfxListView.hpp" />
     <ClInclude Include="src\gfx\ui\widgets\Spinner2.hpp" />
     <ClInclude Include="src\MyGfxApp\AppFrame.hpp" />
-    <ClInclude Include="src\MyGfxApp\GfxListView.hpp" />
     <ClInclude Include="src\MyGfxApp\MyGfxApp.hpp" />
     <ClInclude Include="src\panitent\AppFrame.hpp" />
     <ClInclude Include="src\panitent\PanitentApp.hpp" />
@@ -359,8 +358,9 @@
     <None Include="cpp.hint" />
     <None Include="src\gfx\shell\ShellApp.inl" />
     <None Include="src\gfx\ui\widgets\Button2.inl" />
+    <None Include="src\gfx\ui\widgets\GfxEdit.inl" />
+    <None Include="src\gfx\ui\widgets\GfxListView.inl" />
     <None Include="src\gfx\ui\widgets\Spinner2.inl" />
-    <None Include="src\MyGfxApp\GfxEdit.inl" />
     <None Include="src\gfx\shell\GfxShell.inl" />
     <None Include="src\gfx\shell\GfxStart.inl" />
     <None Include="src\gfx\shell\GfxTaskbar.inl" />

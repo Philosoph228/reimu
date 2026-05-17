@@ -3,6 +3,10 @@
 #include <gfx/math/Math.hpp> // Using gfx::math::Rect
 #include <gfx/ui/Widget.hpp> // Using gfx::ui::Widget
 
+namespace gfx {
+namespace ui {
+namespace widgets {
+
 class GfxListView : public gfx::ui::Widget {
 public:
     struct GfxItemStyles {
@@ -32,7 +36,7 @@ public:
     };
 
     GfxListView() = default;
-    virtual ~GfxListView() = default;
+    ~GfxListView() override = default;
 
     static constexpr int ITEM_HEIGHT = 20;
 
@@ -55,4 +59,8 @@ private:
     std::vector<InternalColumn> m_columns;
 };
 
-#include "./GfxListView.inl"
+} // namespace widgets
+} // namespace ui
+} // namespace gfx
+
+#include <gfx/ui/widgets/GfxListView.inl>

@@ -3,9 +3,9 @@
 #include <gfx/math/Math.hpp> // Using gfx::math::Rect
 #include <gfx/ui/Widget.hpp> // Using gfx::ui::Widget
 
-#include "GfxEdit.hpp"
-#include "GfxListView.hpp"
 #include <gfx/ui/widgets/Button2.hpp>
+#include <gfx/ui/widgets/GfxEdit.hpp>
+#include <gfx/ui/widgets/GfxListView.hpp>
 #include <gfx/ui/widgets/Spinner2.hpp>
 
 class AppFrame : public gfx::ui::Widget {
@@ -52,8 +52,8 @@ public:
     gfx::ui::widgets::Button2 m_btnGo;
     gfx::ui::widgets::Button2 m_btnBack;
     gfx::ui::widgets::Button2 m_btnForward;
-    GfxListView m_listView;
-    GfxEdit m_edit;
+    gfx::ui::widgets::GfxListView m_listView;
+    gfx::ui::widgets::GfxEdit m_edit;
 
 private:
     void UpdateLayout();

@@ -1,4 +1,8 @@
-#include "precomp.hpp"
+#pragma once
+
+namespace gfx {
+namespace ui {
+namespace widgets {
 
 GFX_INLINE void GfxListView::AddItem(ListItem item, unsigned int style) {
     InternalItem ii{};
@@ -155,3 +159,7 @@ GFX_INLINE void GfxListView::OnMouseDown(int x, int y) {
         }
     }
 }
+
+} // namespace widgets
+} // namespace ui
+} // namespace gfx
