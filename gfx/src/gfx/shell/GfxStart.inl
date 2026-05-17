@@ -2,9 +2,12 @@
 
 #include "GfxStart.hpp"
 
+#include <gfx/shell/accessories/notepad/NotepadApp.hpp>
+
 GFX_INLINE void gfx::shell::GfxStart::OnCreate() {
     m_startItems.emplace_back("Help", 101);
     m_startItems.emplace_back("Panit.ent", 102);
+    m_startItems.emplace_back("Notepad", 103);
 }
 
 GFX_INLINE void gfx::shell::GfxStart::OnDestroy() {
@@ -83,6 +86,11 @@ GFX_INLINE void gfx::shell::GfxStart::OnCommand(void* wParam, void* lParam) {
 
     case 102:
         gfx::ui::EnvBase::RunApp(std::make_unique<panitent::PanitentApp>());
+        gfx::ui::EnvBase::DestroyWidget(m_hwnd);
+        break;
+
+    case 103:
+        gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::accessories::notepad::NotepadApp>());
         gfx::ui::EnvBase::DestroyWidget(m_hwnd);
         break;
     }

@@ -224,6 +224,12 @@
     <ClInclude Include="src\gfx\shell\ShellApp.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="src\gfx\shell\accessories\notepad\AppFrame.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="src\gfx\shell\accessories\notepad\NotepadApp.hpp">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="src\gfx\ui\widgets\GfxEdit.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -262,6 +268,12 @@
       <Filter>Header Files</Filter>
     </None>
     <None Include="src\gfx\shell\ShellApp.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\gfx\shell\accessories\notepad\AppFrame.inl">
+      <Filter>Header Files</Filter>
+    </None>
+    <None Include="src\gfx\shell\accessories\notepad\NotepadApp.inl">
       <Filter>Header Files</Filter>
     </None>
   </ItemGroup>
