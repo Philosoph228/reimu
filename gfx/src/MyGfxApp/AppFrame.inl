@@ -43,13 +43,9 @@ GFX_INLINE gfx::ui::WidgetImpl* AppFrame::Create(gfx::ui::WidgetImpl* hParent) {
 
 GFX_INLINE void AppFrame::OnCreate() {
     SetText("Explorer");
-    m_points = this->generateRandomPoints(32, 400, 400);
-    m_edges = this->generateEdges(m_points, 4);
 }
 
 GFX_INLINE void AppFrame::OnCommand(void* wParam, void* lParam) {
-    m_points = this->generateRandomPoints(32, 400, 400);
-    m_edges = this->generateEdges(m_points, 16);
     Invalidate();
 }
 
@@ -65,114 +61,11 @@ GFX_INLINE void AppFrame::OnPaint(gfx::GraphicsContext& gc) {
 
     Widget::OnPaint(gc);
     gfx::math::Rect rcClient = GetClientRect();
-
-    // uint32_t prevColor = gc.GetColor();
-    // gc.SetColor(0xFFFFFFFF);
-    // gc.DrawRectangle(rcClient, true);
-    // gc.SetColor(prevColor);
-
-    constexpr auto PI = std::numbers::pi_v<float>;
-    if (true) {
-        int segments = m_spinner.GetCount();
-
-        float radius = 100.0f;
-        float cx = 200.0f;
-        float cy = 200.0f;
-
-        float step = (2.0f * PI) / static_cast<float>(segments);
-
-        // Первая точка
-        float prevX = cx + std::cosf(0) * radius;
-        float prevY = cy + std::sinf(0) * radius;
-
-        for (size_t i = 1; i <= segments; ++i) {
-
-            float angle = step * i;
-
-            int x = cx + std::cosf(angle) * radius;
-            int y = cy + std::sinf(angle) * radius;
-
-            // Соединяем соседние точки линиями
-            gc.DrawLine(static_cast<int>(prevX), static_cast<int>(prevY), static_cast<int>(x), static_cast<int>(y));
-
-            prevX = x;
-            prevY = y;
-        }
-    }
-
-    // DrawGraph(gc, m_points, m_edges);
-}
-
-GFX_INLINE std::vector<gfx::math::Point> AppFrame::generateRandomPoints(int N, int width, int height) {
-    std::vector<gfx::math::Point> points;
-    points.reserve(N);
-
-    // Seed with high-resolution clock
-    std::mt19937 rng(std::chrono::steady_clock::now().time_since_epoch().count());
-
-    std::uniform_int_distribution<int> distX(0, width);
-    std::uniform_int_distribution<int> distY(0, height);
-
-    for (int i = 0; i < N; ++i) {
-        points.push_back({distX(rng), distY(rng)});
-    }
-
-    return points;
-}
-
-GFX_INLINE bool AppFrame::ccw(gfx::math::Point A, gfx::math::Point B, gfx::math::Point C) {
-    return (C.y - A.y) * (B.x - A.x) > (B.y - A.y) * (C.x - A.x);
-}
-
-GFX_INLINE bool AppFrame::intersect(Line l1, Line l2) {
-    return ccw(l1.p1, l2.p1, l2.p2) != ccw(l1.p2, l2.p1, l2.p2) && ccw(l1.p1, l1.p2, l2.p1) != ccw(l1.p1, l1.p2, l2.p2);
-}
-
-GFX_INLINE double AppFrame::distance(gfx::math::Point a, gfx::math::Point b) {
-    return std::sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
-}
-
-GFX_INLINE std::vector<AppFrame::Edge> AppFrame::generateEdges(const std::vector<gfx::math::Point>& pts,
-    int maxNeighbors) {
-    std::vector<Edge> edges;
-
-    for (size_t i = 0; i < pts.size(); ++i) {
-        for (size_t j = 0; j < pts.size(); ++j) {
-            Line candidate = {pts[i], pts[j]};
-            bool ok = true;
-            for (auto& e : edges) {
-                Line existing = {pts[e.from], pts[e.to]};
-                if (intersect(candidate, existing)) {
-                    ok = false;
-                    break;
-                }
-            }
-            if (ok) {
-                edges.push_back({int(i), int(j), distance(pts[i], pts[j])});
-            }
-        }
-    }
-    return edges;
-}
-
-GFX_INLINE void AppFrame::DrawGraph(gfx::GraphicsContext& gc, const std::vector<gfx::math::Point>& pts,
-    const std::vector<Edge>& edges) {
-    // Draw edges
-    for (auto& e : edges) {
-        gc.DrawLine(pts[e.from].x, pts[e.from].y, pts[e.to].x, pts[e.to].y);
-    }
-
-    for (auto& p : pts) {
-        gc.DrawRectangle(p.x - 3, p.y - 3, 7, 7, false);
-    }
 }
 
 GFX_INLINE void AppFrame::UpdateLayout() {
     using namespace gfx::ui;
 
-    // m_spinner.SetWidgetSize(100, 30);
-    // EnvBase::SetWidgetPos(m_spinner.GetHandle(), 0, 0);
-    //
     // m_btnGo.SetWidgetSize(100, 30);
     // EnvBase::SetWidgetPos(m_btnGo.GetHandle(), 0, 30);
 
