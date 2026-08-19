@@ -6,12 +6,9 @@ namespace widgets {
 
 GFX_INLINE void Button2::OnPaint(gfx::GraphicsContext& gc) {
     Widget::OnPaint(gc);
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-
-    gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
-
+    
     std::string text = GetText();
-    auto textSize = tilemap.GetStringMetrics(text);
+    auto textSize = gc.GetStringMetrics(text);
 
     gfx::math::Rect rcClient = GetClientRect();
 
@@ -25,7 +22,7 @@ GFX_INLINE void Button2::OnPaint(gfx::GraphicsContext& gc) {
         x++;
         y++;
     }
-    tilemap.DrawString(gc, text, x, y);
+    gc.TextOut(x, y, text);
 }
 
 GFX_INLINE void Button2::OnMouseMove(int x, int y) {

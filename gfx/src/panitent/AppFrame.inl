@@ -118,15 +118,12 @@ GFX_INLINE void panitent::AppFrame::DrawToolbar(gfx::GraphicsContext& gc) {
     gc.DrawRectangle(rcToolbar, true);
     gfx::ui::FrameRect(gc, rcToolbar, gfx::ui::EdgeStyle::Raised);
 
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-    gfx::BitmapFont font(&bitmapFont, gfx::math::SizeI(5, 9));
-
-    DrawToolbarButton(gc, font, GetPencilRect(), "Pencil", m_activeTool == Tool::Pencil);
-    DrawToolbarButton(gc, font, GetEraserRect(), "Eraser", m_activeTool == Tool::Eraser);
-    DrawToolbarButton(gc, font, GetClearRect(), "Clear", false);
+    DrawToolbarButton(gc, GetPencilRect(), "Pencil", m_activeTool == Tool::Pencil);
+    DrawToolbarButton(gc, GetEraserRect(), "Eraser", m_activeTool == Tool::Eraser);
+    DrawToolbarButton(gc, GetClearRect(), "Clear", false);
 
     for (int i = 0; i < BRUSH_COUNT; ++i) {
-        DrawBrushButton(gc, font, i);
+        DrawBrushButton(gc, i);
     }
 
     for (int i = 0; i < PALETTE_COUNT; ++i) {
@@ -141,7 +138,7 @@ GFX_INLINE void panitent::AppFrame::DrawToolbar(gfx::GraphicsContext& gc) {
     gc.SetColor(prevColor);
 }
 
-GFX_INLINE void panitent::AppFrame::DrawToolbarButton(gfx::GraphicsContext& gc, gfx::BitmapFont& font,
+GFX_INLINE void panitent::AppFrame::DrawToolbarButton(gfx::GraphicsContext& gc,
     gfx::math::Rect rc, const std::string& label, bool selected) {
     uint32_t prevColor = gc.GetColor();
 
@@ -149,20 +146,20 @@ GFX_INLINE void panitent::AppFrame::DrawToolbarButton(gfx::GraphicsContext& gc, 
     gc.DrawRectangle(rc, true);
     gfx::ui::FrameRect(gc, rc, selected ? gfx::ui::EdgeStyle::Sunken : gfx::ui::EdgeStyle::Raised);
 
-    auto textSize = font.GetStringMetrics(label);
+    auto textSize = gc.GetStringMetrics(label);
     int x = rc.x1 + (rc.Width() - textSize.width) / 2 + (selected ? 1 : 0);
     int y = rc.y1 + (rc.Height() - textSize.height) / 2 + (selected ? 1 : 0);
     gc.SetColor(0x000000FF);
-    font.DrawString(gc, label, x, y);
+    gc.TextOut(x, y, label);
 
     gc.SetColor(prevColor);
 }
 
-GFX_INLINE void panitent::AppFrame::DrawBrushButton(gfx::GraphicsContext& gc, gfx::BitmapFont& font, int index) {
+GFX_INLINE void panitent::AppFrame::DrawBrushButton(gfx::GraphicsContext& gc, int index) {
     int brushSize = BrushSizeAt(index);
     gfx::math::Rect rc = GetBrushRect(index);
     std::string label = std::to_string(brushSize);
-    DrawToolbarButton(gc, font, rc, label, m_brushSize == brushSize);
+    DrawToolbarButton(gc, rc, label, m_brushSize == brushSize);
 }
 
 GFX_INLINE void panitent::AppFrame::DrawSwatch(gfx::GraphicsContext& gc, int index) {

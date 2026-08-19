@@ -77,15 +77,13 @@ GFX_INLINE void GfxListView::DrawColumns(gfx::GraphicsContext& gc) {
         gc.DrawRectangle(col.rc, true);
         gfx::ui::FrameRect(gc, col.rc, gfx::ui::EdgeStyle::Raised);
 
-        auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-        gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
         std::string text = col.col.label;
-        auto textSize = tilemap.GetStringMetrics(text);
+        auto textSize = gc.GetStringMetrics(text);
         int x = col.rc.x1 + 4;
         int y = col.rc.y1 + (col.rc.Height() - textSize.height) / 2;
         uint32_t prevColor = gc.GetColor();
         gc.SetColor(0x000000FF);
-        tilemap.DrawString(gc, text, x, y);
+        gc.TextOut(x, y, text);
         gc.SetColor(prevColor);
         rcLast = col.rc;
     }
@@ -130,10 +128,8 @@ GFX_INLINE void GfxListView::DrawItem(gfx::GraphicsContext& gc, InternalItem ite
         tilemap.DrawTile(gc, 1, item.di.rcItem.x1 + 2, item.di.rcItem.y1 + 2, false);
     }
 
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-    gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
     std::string text = item.li;
-    auto textSize = tilemap.GetStringMetrics(text);
+    auto textSize = gc.GetStringMetrics(text);
     int x = item.di.rcItem.x1 + 6 + 16;
     int y = item.di.rcItem.y1 + (item.di.rcItem.Height() - textSize.height) / 2;
 
@@ -142,7 +138,7 @@ GFX_INLINE void GfxListView::DrawItem(gfx::GraphicsContext& gc, InternalItem ite
         gc.SetColor(0xFFFFFFFF);
     }
 
-    tilemap.DrawString(gc, text, x, y);
+    gc.TextOut(x, y, text);
 
     gc.SetColor(prevColor);
 }

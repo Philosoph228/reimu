@@ -12,9 +12,7 @@ GFX_INLINE void Spinner2::OnPaint(gfx::GraphicsContext& gc) {
     Widget::OnPaint(gc);
     RecalcRects();
 
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
 
-    gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
 
     std::string text = std::to_string(m_counter);
     auto textSize = tilemap.GetStringMetrics(text);
@@ -30,7 +28,7 @@ GFX_INLINE void Spinner2::OnPaint(gfx::GraphicsContext& gc) {
     // Draw value text
     int x = 4;
     int y = (rcClient.Height() - textSize.height) / 2;
-    tilemap.DrawString(gc, text, x, y);
+    gc.TextOut(x, y, text);
 
     gfx::math::Rect btn = rcClient;
     btn.x1 = btn.x2 - 16;
@@ -45,7 +43,7 @@ GFX_INLINE void Spinner2::OnPaint(gfx::GraphicsContext& gc) {
         auto textSize = tilemap.GetStringMetrics(text);
         int x = (rect.Width() - textSize.width) / 2;
         int y = (rect.Height() - textSize.height) / 2;
-        tilemap.DrawString(gc, text, rect.x1 + x, rect.y1 + y);
+        gc.TextOut(rect.x1 + x, rect.y1 + y, text);
     };
 
     auto DrawButton = [&](const std::string& text, gfx::math::Rect rect, bool isPushed) {

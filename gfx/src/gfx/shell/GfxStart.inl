@@ -27,9 +27,6 @@ GFX_INLINE void gfx::shell::GfxStart::OnPaint(gfx::GraphicsContext& gc) {
     // gc.DrawRectangle(rcClient, true);
     // gc.SetColor(prevColor);
 
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-    gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
-
     uint32_t prevColor = gc.GetColor();
     gc.SetColor(0x000000FF);
 
@@ -55,7 +52,7 @@ GFX_INLINE void gfx::shell::GfxStart::OnPaint(gfx::GraphicsContext& gc) {
 
         // Draw text label
         std::string text = startItem.m_label;
-        auto textSize = tilemap.GetStringMetrics(text);
+        auto textSize = gc.GetStringMetrics(text);
         int x = rcIcon.x2 + 8;
         int y = startItem.m_rc.y1 + (startItem.m_rc.Height() - textSize.height) / 2;
 
@@ -64,7 +61,7 @@ GFX_INLINE void gfx::shell::GfxStart::OnPaint(gfx::GraphicsContext& gc) {
             gc.SetColor(0xFFFFFFFF);
         }
 
-        tilemap.DrawString(gc, startItem.m_label, x, y);
+        gc.TextOut(x, y, startItem.m_label);
 
         if (n == m_hoverIdx) {
             gc.SetColor(prevColor);
@@ -112,7 +109,7 @@ GFX_INLINE void gfx::shell::GfxStart::OnMouseMove(int xLocal, int yLocal) {
     Invalidate();
 }
 
-GFX_INLINE inline void gfx::shell::GfxStart::MeasureStartItems() {
+GFX_INLINE void gfx::shell::GfxStart::MeasureStartItems() {
     auto rcClient = GetClientRect();
     auto rcItem = rcClient;
     rcItem.y2 = START_ITEM_HEIGHT;

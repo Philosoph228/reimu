@@ -5,6 +5,7 @@
 namespace gfx {
 
 class Bitmap;
+class BitmapFont;
 
 struct Region {
     static Region FromRect(math::Rect rc) {
@@ -31,7 +32,14 @@ struct Region {
     std::vector<math::Rect> rects;
 };
 
-class GraphicsContext {
+class GraphicsContext final {
+private:
+    struct OwningBitmapFontScope {
+        OwningBitmapFontScope() = default;
+        std::unique_ptr<gfx::Bitmap> fontBitmap = nullptr;
+        std::unique_ptr<gfx::BitmapFont> font = nullptr;
+    };
+
 public:
     GraphicsContext() = default;
     ~GraphicsContext() = default;
@@ -41,8 +49,8 @@ public:
     void DrawLine(int x1, int y1, int x2, int y2);
     void DrawRectangle(gfx::math::Rect rc, bool filled = false);
     void DrawRectangle(int x, int y, int w, int h, bool filled = false);
-    void DrawBitmap(const Bitmap& bm, int x, int y);
-    void DrawBitmap(const Bitmap& bm, int x, int y, int xOff, int yOff, int width, int height, int stencil = false);
+    void DrawBitmap(const Bitmap& bm, int x, int y) const;
+    void DrawBitmap(const Bitmap& bm, int x, int y, int xOff, int yOff, int width, int height, int stencil = false) const;
     void SetOffset(math::Point offset);
     void SetOffset(int x, int y);
     void SetColor(uint32_t color);
@@ -51,11 +59,17 @@ public:
     // New: rectangle gradient fill
     void DrawRectangleGradient(gfx::math::Rect rc, uint32_t color1, uint32_t color2, bool vertical = true);
     void DrawRectangleGradient(int x, int y, int w, int h, uint32_t color1, uint32_t color2, bool vertical = true);
+    void TextOut(int x, int y, const std::string& str);
+    math::SizeI GetStringMetrics(const std::string& str);
 
 private:
+    const BitmapFont* TryGetFont();
+
     Bitmap* m_bitmap{nullptr};
     math::Point m_offset{0, 0};
     uint32_t m_color = 0xFFFFFFFF;
+    std::weak_ptr<gfx::BitmapFont> m_font;
+    std::unique_ptr<OwningBitmapFontScope> m_fallbackFont;
 };
 
 } // namespace gfx

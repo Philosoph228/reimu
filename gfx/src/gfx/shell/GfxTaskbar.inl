@@ -27,8 +27,6 @@ GFX_INLINE void gfx::shell::GfxTaskbar::OnPaint(gfx::GraphicsContext& gc) {
     Widget::OnPaint(gc);
     MeasureTaskButtons();
 
-    auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-    gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
     uint32_t prevColor = gc.GetColor();
 
     for (const auto& taskButton : m_taskButtons) {
@@ -43,11 +41,11 @@ GFX_INLINE void gfx::shell::GfxTaskbar::OnPaint(gfx::GraphicsContext& gc) {
         gfx::ui::FrameRect(gc, taskButton.rc, isForeground ? gfx::ui::EdgeStyle::Sunken : gfx::ui::EdgeStyle::Raised);
 
         std::string text = gfx::ui::EnvBase::GetWidgetText(taskButton.widget);
-        auto metrics = tilemap.GetStringMetrics(text);
+        auto metrics = gc.GetStringMetrics(text);
         int textX = taskButton.rc.x1 + 8 + (isForeground ? 1 : 0);
         int textY = taskButton.rc.y1 + (taskButton.rc.Height() - metrics.height) / 2 + (isForeground ? 1 : 0);
         gc.SetColor(0x000000FF);
-        tilemap.DrawString(gc, text, textX, textY);
+        gc.TextOut(textX, textY, text);
     }
 
     gc.SetColor(prevColor);

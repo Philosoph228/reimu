@@ -14,7 +14,7 @@ public:
     void SetTileSize(int tileWidth, int tileHeight);
     void SetTileSize(math::SizeI newSize);
     math::SizeI GetTileSize() const;
-    void DrawTile(GraphicsContext& gc, int idx, int x, int y, bool stencil);
+    void DrawTile(const GraphicsContext& gc, int idx, int x, int y, bool stencil) const;
 
 private:
     Bitmap* m_pBitmap{nullptr};

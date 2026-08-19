@@ -22,7 +22,7 @@ GFX_INLINE math::SizeI Tilemap::GetTileSize() const {
     return m_tileSize;
 }
 
-GFX_INLINE void Tilemap::DrawTile(GraphicsContext& gc, int idx, int x, int y, bool stencil) {
+GFX_INLINE void Tilemap::DrawTile(const GraphicsContext& gc, int idx, int x, int y, bool stencil) const {
     if (!m_pBitmap)
         return;
 

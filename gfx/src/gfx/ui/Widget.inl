@@ -341,17 +341,15 @@ GFX_INLINE void Widget::OnNcPaint(gfx::GraphicsContext& gc) {
 
         // Caption text (left side). Classic uses white text for active caption.
         {
-            auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-            gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
             std::string text = GetText(); // replace with real window title
-            auto textSize = tilemap.GetStringMetrics(text);
+            auto textSize = gc.GetStringMetrics(text);
 
             // place text with a small left margin and vertically centered in caption
             int tx = WIN2K_OUTER_BORDER + 2 + 16 + 2;
             int ty = rcCaption.y1 + (rcCaption.Height() - textSize.height) / 2;
             uint32_t save = gc.GetColor();
             gc.SetColor(0xFFFFFFFF);
-            tilemap.DrawString(gc, text, tx, ty);
+            gc.TextOut(tx, ty, text);
             gc.SetColor(save);
         }
 
@@ -361,21 +359,18 @@ GFX_INLINE void Widget::OnNcPaint(gfx::GraphicsContext& gc) {
 
         // gc.DrawRectangle(rcMenuBar, false);
 
-        // Caption text (left side). Classic uses white text for active caption.
+        // Menu bar
         {
-            auto bitmapFont = gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1);
-            gfx::BitmapFont tilemap(&bitmapFont, gfx::math::SizeI(5, 9));
-
             int tx = WIN2K_OUTER_BORDER + 6;
 
             for (auto& menu : menus) {
-                std::string text = menu; // replace with real window title
-                auto textSize = tilemap.GetStringMetrics(text);
+                std::string text = menu;
+                auto textSize = gc.GetStringMetrics(text);
                 int ty = rcMenuBar.y1 + (rcMenuBar.Height() - textSize.height) / 2;
 
                 uint32_t save = gc.GetColor();
                 gc.SetColor(0x000000FF);
-                tilemap.DrawString(gc, text, tx, ty);
+                gc.TextOut(tx, ty, text);
                 gc.SetColor(save);
 
                 tx += textSize.width + 12;

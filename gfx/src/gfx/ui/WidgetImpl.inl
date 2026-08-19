@@ -32,6 +32,7 @@ GFX_INLINE int WidgetImpl::CallMessage(WidgetMessage message, void* wParam, void
     if (m_widgetProc) {
         userResult = m_widgetProc(this, message, wParam, lParam);
 
+        /*
         switch (message) {
             using enum WidgetMessage;
 
@@ -53,6 +54,7 @@ GFX_INLINE int WidgetImpl::CallMessage(WidgetMessage message, void* wParam, void
         //     gc.SetColor(prevColor);
         // } break;
         }
+        */
 
         return userResult;
     }

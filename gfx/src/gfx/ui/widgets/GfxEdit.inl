@@ -65,7 +65,7 @@ GFX_INLINE void GfxEdit::OnPaint(gfx::GraphicsContext& gc) {
 
             uint32_t save = gc.GetColor();
             gc.SetColor(selected ? 0xFFFFFFFF : 0x000000FF);
-            tilemap.DrawString(gc, DisplayGlyph(codepoint), x, y);
+            gc.TextOut(x, y, DisplayGlyph(codepoint));
             gc.SetColor(save);
 
             offset = nextOffset;

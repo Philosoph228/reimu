@@ -4,7 +4,7 @@
 
 namespace gfx {
 
-GFX_INLINE void BitmapFont::DrawString(gfx::GraphicsContext& gc, const std::string& str, int x, int y) {
+GFX_INLINE void BitmapFont::DrawString(const gfx::GraphicsContext& gc, const std::string& str, int x, int y) const {
     if (!GetTileSize().width || !GetTileSize().height)
         return;
 

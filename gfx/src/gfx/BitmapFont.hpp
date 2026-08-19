@@ -7,10 +7,13 @@ namespace gfx {
 class GraphicsContext;
 
 class BitmapFont : public Tilemap {
+    friend GraphicsContext;
 public:
     using Tilemap::Tilemap;
 
-    void DrawString(gfx::GraphicsContext& gc, const std::string& str, int x, int y);
+    void DrawString(const gfx::GraphicsContext& gc, const std::string& str, int x, int y) const;
+
+private:
     math::SizeI GetStringMetrics(const std::string& str) const;
 };
 

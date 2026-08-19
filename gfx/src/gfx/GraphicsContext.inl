@@ -1,6 +1,7 @@
 #pragma once
 
 #include <gfx/Bitmap.hpp>
+#include <gfx/BitmapFont.hpp>
 
 namespace gfx {
 
@@ -116,13 +117,13 @@ GFX_INLINE void GraphicsContext::DrawRectangle(int x, int y, int w, int h, bool 
     }
 }
 
-GFX_INLINE void GraphicsContext::DrawBitmap(const Bitmap& bm, int x, int y) {
+GFX_INLINE void GraphicsContext::DrawBitmap(const Bitmap& bm, int x, int y) const {
     auto size = bm.GetSize();
     DrawBitmap(bm, x, y, 0, 0, size.width, size.height);
 }
 
 GFX_INLINE void GraphicsContext::DrawBitmap(const Bitmap& bm, int x, int y, int xOff, int yOff, int width, int height,
-    int stencil) {
+    int stencil) const {
     x += m_offset.x;
     y += m_offset.y;
 
@@ -261,6 +262,38 @@ GFX_INLINE void GraphicsContext::DrawRectangleGradient(int x, int y, int w, int 
             }
         }
     }
+}
+
+// The selected font is not owned by GraphicsContext.
+// The caller must ensure that the shared font is not destroyed concurrently
+// while the returned pointer is in use.
+GFX_INLINE const BitmapFont* GraphicsContext::TryGetFont() {
+    const BitmapFont* fontPtr = nullptr;
+    if (auto f = m_font.lock()) {
+        fontPtr = f.get();
+    } else {
+        if (!m_fallbackFont) {
+            m_fallbackFont = std::make_unique<OwningBitmapFontScope>();
+            m_fallbackFont->fontBitmap = std::make_unique<gfx::Bitmap>(
+                gfx::Bitmap::FromRawData(gfx::g_fontData, 80, 84, gfx::Bitmap::Depth::Bpp1));
+            m_fallbackFont->font =
+                std::make_unique<gfx::BitmapFont>(m_fallbackFont->fontBitmap.get(), gfx::math::SizeI(5, 9));
+        }
+
+        fontPtr = m_fallbackFont->font.get();
+    }
+
+    return fontPtr;
+}
+
+GFX_INLINE void GraphicsContext::TextOut(int x, int y, const std::string& str) {
+    const BitmapFont* fontPtr = TryGetFont();
+    fontPtr->DrawString(*this, str, x, y);
+}
+
+GFX_INLINE math::SizeI GraphicsContext::GetStringMetrics(const std::string& str) {
+    const BitmapFont* fontPtr = TryGetFont();
+    return fontPtr->GetStringMetrics(str);
 }
 
 } // namespace gfx

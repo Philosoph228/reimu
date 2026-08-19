@@ -33,9 +33,9 @@ private:
     void ClearCanvas();
     void FillCanvas(uint32_t color);
     void DrawToolbar(gfx::GraphicsContext& gc);
-    void DrawToolbarButton(gfx::GraphicsContext& gc, gfx::BitmapFont& font, gfx::math::Rect rc,
+    void DrawToolbarButton(gfx::GraphicsContext& gc, gfx::math::Rect rc,
         const std::string& label, bool selected);
-    void DrawBrushButton(gfx::GraphicsContext& gc, gfx::BitmapFont& font, int index);
+    void DrawBrushButton(gfx::GraphicsContext& gc, int index);
     void DrawSwatch(gfx::GraphicsContext& gc, int index);
     bool HandleToolbarClick(int x, int y);
     void StartStroke(int x, int y);
