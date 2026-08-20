@@ -770,6 +770,24 @@ GFX_INLINE void EnvBase::RunApp(std::unique_ptr<gfx::GfxAppBase> app) {
     s_apps.emplace_back(std::move(app));
 }
 
+GFX_INLINE void EnvBase::SetMenu(WidgetImpl* pInternalWidget, std::shared_ptr<Menu> menu) {
+    auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!shWidget) {
+        return;
+    }
+
+    pInternalWidget->SetMenu(menu);
+}
+
+GFX_INLINE Menu* EnvBase::GetMenu(WidgetImpl* pInternalWidget) {
+    auto shWidget = m_widgetRegistry.GetShared(pInternalWidget);
+    if (!shWidget) {
+        return nullptr;
+    }
+
+    return pInternalWidget->GetMenu();
+}
+
 GFX_INLINE bool EnvBase::IsDescendantOrSelf(WidgetImpl* root, WidgetImpl* maybeDescendant) {
     if (!root || !maybeDescendant || !IsWidgetValid(root) || !IsWidgetValid(maybeDescendant)) {
         return false;

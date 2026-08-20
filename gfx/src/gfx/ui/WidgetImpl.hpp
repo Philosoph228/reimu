@@ -2,6 +2,7 @@
 
 #include <gfx/math/Math.hpp>     // Using gfx::math::Rect
 #include <gfx/ui/WidgetBase.hpp> // Using WidgetMessage, InternalMouseEvenType, WidgetProc
+#include <gfx/ui/Menu.hpp>
 
 namespace gfx {
 struct Region;
@@ -10,6 +11,8 @@ class GraphicsContext;
 
 namespace gfx {
 namespace ui {
+
+class Menu;
 
 class WidgetImpl : public std::enable_shared_from_this<WidgetImpl> {
     friend class EnvBase;
@@ -55,6 +58,10 @@ private:
     int CallMessage(WidgetMessage message, void* wParam, void* lParam);
 
     int DefWidgetProc(WidgetImpl* pWidgetImpl, WidgetMessage message, void* wParam, void* lParam);
+
+    Menu* GetMenu() const;
+
+    void SetMenu(std::shared_ptr<Menu> menu);
 
 private:
     // Internal use -------------------------------------------
@@ -127,6 +134,7 @@ private:
     std::string m_text;
     std::weak_ptr<WidgetImpl> m_parent;
     std::vector<std::shared_ptr<WidgetImpl>> m_children;
+    std::weak_ptr<Menu> m_menu;
 };
 
 } // namespace ui

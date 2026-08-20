@@ -24,6 +24,9 @@ public:
     gfx::ui::widgets::GfxListView m_listView;
     gfx::ui::widgets::GfxEdit m_edit;
 
+    std::shared_ptr<gfx::ui::Menu> m_menu = std::make_shared<gfx::ui::Menu>();
+    std::shared_ptr<gfx::ui::Menu> m_menuFile = std::make_shared<gfx::ui::Menu>();
+
 private:
     void UpdateLayout();
 };

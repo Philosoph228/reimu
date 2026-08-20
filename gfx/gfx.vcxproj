@@ -147,6 +147,7 @@
     <ClInclude Include="src\gfx\shell\accessories\notepad\AppFrame.hpp" />
     <ClInclude Include="src\gfx\shell\accessories\notepad\NotepadApp.hpp" />
     <ClInclude Include="src\gfx\shell\ShellApp.hpp" />
+    <ClInclude Include="src\gfx\ui\Menu.hpp" />
     <ClInclude Include="src\MyGfxApp\AppFrame.inl">
       <FileType>Document</FileType>
     </ClInclude>
@@ -361,6 +362,9 @@
     <None Include="src\gfx\shell\accessories\notepad\AppFrame.inl" />
     <None Include="src\gfx\shell\accessories\notepad\NotepadApp.inl" />
     <None Include="src\gfx\shell\ShellApp.inl" />
+    <ClInclude Include="src\gfx\ui\Menu.inl">
+      <FileType>Document</FileType>
+    </ClInclude>
     <None Include="src\gfx\ui\widgets\Button2.inl" />
     <None Include="src\gfx\ui\widgets\GfxEdit.inl" />
     <None Include="src\gfx\ui\widgets\GfxListView.inl" />

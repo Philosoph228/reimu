@@ -11,6 +11,8 @@ class GfxAppBase;
 
 namespace ui {
 
+class Menu;
+
 class WidgetImpl;
 
 class Widget {
@@ -62,6 +64,8 @@ public:
     void SetWidgetPos(int x, int y);
     math::Rect GetWidgetRect() const;
     math::Rect GetClientRect() const;
+    void SetMenu(std::shared_ptr<Menu> menu);
+    Menu* GetMenu() const;
 
 protected:
     WidgetImpl* m_hwnd;

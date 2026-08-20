@@ -7,6 +7,7 @@
 #include <gfx/ui/EnvBase.hpp> // Using EnvBase
 #include <gfx/ui/WidgetImpl.hpp>
 #include <gfx/ui/WidgetMap.hpp> // Using WidgetMap
+#include <gfx/ui/Menu.hpp>
 
 namespace gfx {
 namespace ui {
@@ -359,26 +360,37 @@ GFX_INLINE void Widget::OnNcPaint(gfx::GraphicsContext& gc) {
 
         // gc.DrawRectangle(rcMenuBar, false);
 
-        // Menu bar
-        {
+        // Draw menu bar
+        Menu* menu = GetMenu();
+        if (menu) {
             int tx = WIN2K_OUTER_BORDER + 6;
+            auto menuItems = menu->GetItems();
+            for (auto& mi : menuItems) {
+                if (mi.m_kind == Menu::MenuItem::Separator) {
+                    uint32_t save = gc.GetColor();
+                    gc.SetColor(0x888888FF);
+                    gc.DrawLine(tx, rcMenuBar.y1 + 2, tx, rcMenuBar.y2 - 2);
+                    ++tx;
 
-            for (auto& menu : menus) {
-                std::string text = menu;
-                auto textSize = gc.GetStringMetrics(text);
-                int ty = rcMenuBar.y1 + (rcMenuBar.Height() - textSize.height) / 2;
+                    gc.SetColor(0xFFFFFFFF);
+                    gc.DrawLine(tx, rcMenuBar.y1 + 2, tx, rcMenuBar.y2 - 2);
+                    gc.SetColor(save);
+                    tx += 12;
+                } else {
+                    auto textSize = gc.GetStringMetrics(mi.m_label);
 
-                uint32_t save = gc.GetColor();
-                gc.SetColor(0x000000FF);
-                gc.TextOut(tx, ty, text);
-                gc.SetColor(save);
+                    int ty = rcMenuBar.y1 + (rcMenuBar.Height() - textSize.height) / 2;
 
-                tx += textSize.width + 12;
+                    uint32_t save = gc.GetColor();
+                    gc.SetColor(0x000000FF);
+                    gc.TextOut(tx, ty, mi.m_label);
+                    gc.SetColor(save);
+
+                    tx += textSize.width + 12;
+                }                    
             }
         }
     }
-
-    // Draw menu
 
     // ----------------------
     // Draw ClientEdge (sunken) *after* overlapped drawing so it wraps the client area
@@ -864,6 +876,14 @@ GFX_INLINE gfx::math::Rect Widget::GetClientRect() const {
     bool status = EnvBase::GetClientRect(m_hwnd, rc);
     ASSERT(status);
     return rc;
+}
+
+GFX_INLINE void Widget::SetMenu(std::shared_ptr<Menu> menu) {
+    EnvBase::SetMenu(m_hwnd, menu);
+}
+
+GFX_INLINE Menu* Widget::GetMenu() const {
+    return EnvBase::GetMenu(m_hwnd);
 }
 
 GFX_INLINE Widget* Widget::m_currentWidget;

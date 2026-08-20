@@ -68,6 +68,8 @@ public:
     static bool SetClipboardText(const std::string& text);
     static void EnumWindows(std::function<bool(WidgetImpl*, void*)> lpEnumFunc, void* lParam);
     static void RunApp(std::unique_ptr<gfx::GfxAppBase> app);
+    static void SetMenu(WidgetImpl* pInternalWidget, std::shared_ptr<Menu> menu);
+    static Menu* GetMenu(WidgetImpl* pInternalWidget);
 
 private:
     static void InsertTopLevelWidget(const std::shared_ptr<WidgetImpl>& widget);

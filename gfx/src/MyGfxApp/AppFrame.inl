@@ -38,6 +38,12 @@ GFX_INLINE gfx::ui::WidgetImpl* AppFrame::Create(gfx::ui::WidgetImpl* hParent) {
     m_btnGo.Show(true);
     m_listView.Show(true);
 
+    m_menu->AddItem(Menu::MenuItem::Fold, "File", m_menuFile);
+    m_menu->AddItem(Menu::MenuItem::Separator);
+    m_menu->AddItem(Menu::MenuItem::Label, "View");
+    m_menu->AddItem(Menu::MenuItem::Label, "Help");
+    SetMenu(m_menu);
+
     return hAppFrame;
 }
 

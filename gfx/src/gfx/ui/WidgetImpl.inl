@@ -10,7 +10,8 @@ namespace ui {
 GFX_INLINE WidgetImpl::WidgetImpl()
     : m_widgetProc{}
     , m_rcWidget{}
-    , m_rcClient{} {}
+    , m_rcClient{}
+    , m_menu{} {}
 
 // Translate this widget and all children by dx, dy
 GFX_INLINE void WidgetImpl::Translate(int dx, int dy) {
@@ -64,6 +65,17 @@ GFX_INLINE int WidgetImpl::CallMessage(WidgetMessage message, void* wParam, void
 
 GFX_INLINE int WidgetImpl::DefWidgetProc(WidgetImpl* pWidgetImpl, WidgetMessage message, void* wParam, void* lParam) {
     return 0;
+}
+
+GFX_INLINE void WidgetImpl::SetMenu(std::shared_ptr<Menu> menu) {
+    m_menu = menu;
+}
+
+GFX_INLINE Menu* WidgetImpl::GetMenu() const {
+    if (auto menu = m_menu.lock()) {
+        return menu.get();
+    }
+    return nullptr;
 }
 
 GFX_INLINE void WidgetImpl::Draw(GraphicsContext& gc, Region updateRegion) {
