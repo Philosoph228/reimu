@@ -3,11 +3,23 @@
 #include "GfxStart.hpp"
 
 #include <gfx/shell/accessories/notepad/NotepadApp.hpp>
+#ifdef GFX_ENABLE_NATSU_DOCK_LAB
+#include <gfx/shell/apps/natsu_dock/NatsuDockApp.hpp>
+#endif
+#ifdef GFX_ENABLE_WIN32_DEMO
+#include <gfx/shell/apps/win32_demo/Win32DemoApp.hpp>
+#endif
 
 GFX_INLINE void gfx::shell::GfxStart::OnCreate() {
     m_startItems.emplace_back("Help", 101);
     m_startItems.emplace_back("Panit.ent", 102);
     m_startItems.emplace_back("Notepad", 103);
+#ifdef GFX_ENABLE_NATSU_DOCK_LAB
+	m_startItems.emplace_back("Natsu Dock Lab", 104);
+#endif
+#ifdef GFX_ENABLE_WIN32_DEMO
+	m_startItems.emplace_back("Shared Win32 Demo", 105);
+#endif
 }
 
 GFX_INLINE void gfx::shell::GfxStart::OnDestroy() {
@@ -90,6 +102,19 @@ GFX_INLINE void gfx::shell::GfxStart::OnCommand(void* wParam, void* lParam) {
         gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::accessories::notepad::NotepadApp>());
         gfx::ui::EnvBase::DestroyWidget(m_hwnd);
         break;
+
+#ifdef GFX_ENABLE_NATSU_DOCK_LAB
+	case 104:
+		gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::apps::natsu_dock::NatsuDockApp>());
+		gfx::ui::EnvBase::DestroyWidget(m_hwnd);
+		break;
+#endif
+#ifdef GFX_ENABLE_WIN32_DEMO
+	case 105:
+		gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::apps::win32_demo::Win32DemoApp>());
+		gfx::ui::EnvBase::DestroyWidget(m_hwnd);
+		break;
+#endif
     }
 
 

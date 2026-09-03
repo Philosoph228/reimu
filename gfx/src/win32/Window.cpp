@@ -83,12 +83,9 @@ HWND Window::Create(HWND hwndParent) {
         hwndParent = m_createStruct.hwndParent;
     }
 
-    DWORD dwStyle;
-    if (m_createStruct.style) {
-        dwStyle = m_createStruct.style;
-    } else {
-        dwStyle |= WS_VISIBLE | (hwndParent ? WS_CHILD : WS_OVERLAPPEDWINDOW);
-    }
+    const DWORD dwStyle = m_createStruct.style
+        ? static_cast<DWORD>(m_createStruct.style)
+        : WS_VISIBLE | (hwndParent ? WS_CHILD : WS_OVERLAPPEDWINDOW);
 
     bool cxOrCy = m_createStruct.cx || m_createStruct.cy;
     int x = cxOrCy ? m_createStruct.x : CW_USEDEFAULT;
@@ -140,18 +137,11 @@ void Window::Destroy() {
 }
 
 void Window::PreCreate(CREATESTRUCT& cs) {
-    m_createStruct.cx = cs.x;
-    m_createStruct.cy = cs.y;
-    m_createStruct.dwExStyle = cs.dwExStyle;
-    m_createStruct.hInstance = m_hInstance;
-    m_createStruct.hMenu = cs.hMenu;
-    m_createStruct.hwndParent = cs.hwndParent;
-    m_createStruct.lpCreateParams = cs.lpCreateParams;
-    m_createStruct.lpszClass = cs.lpszClass;
-    m_createStruct.lpszName = cs.lpszName;
-    m_createStruct.style = cs.style;
-    m_createStruct.x = cs.x;
-    m_createStruct.y = cs.y;
+    // Create() deliberately passes m_createStruct itself. The base hook must
+    // therefore be a no-op; derived windows edit the supplied structure in
+    // place. The old implementation copied x/y into cx/cy and could collapse
+    // an explicitly positioned window to the size of its coordinates.
+    (void)cs;
 }
 
 void Window::PreRegisterClass(WNDCLASSEX& wcex) {
@@ -367,7 +357,7 @@ LRESULT Window::DefaultWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
     } break;
 
     case WM_SIZE: {
-        SIZE size = {LOWORD(lParam, HIWORD(lParam))};
+        SIZE size = {LOWORD(lParam), HIWORD(lParam)};
         OnSize(message, static_cast<UINT>(wParam), size);
         break;
     }

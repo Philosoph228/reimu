@@ -9,6 +9,12 @@
 #include "win32glue.hpp"
 
 #include "gfx/shell/ShellApp.hpp"
+#ifdef GFX_ENABLE_NATSU_DOCK_LAB
+#include "gfx/shell/apps/natsu_dock/NatsuDockApp.hpp"
+#endif
+#ifdef GFX_ENABLE_WIN32_DEMO
+#include "gfx/shell/apps/win32_demo/Win32DemoApp.hpp"
+#endif
 
 namespace {
 
@@ -107,7 +113,23 @@ void Win32CanvasHost::SetMouseCursor(gfx::ui::MouseCursor cursor) {
 }
 
 // GfxHostWnd
-void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {}
+void GfxHostWnd::PreCreate(CREATESTRUCT& cs) {
+    RECT workArea{};
+    if (!::SystemParametersInfo(SPI_GETWORKAREA, 0, &workArea, 0)) {
+        workArea = {0, 0, 1280, 800};
+    }
+
+    constexpr LONG preferredWidth = 1280;
+    constexpr LONG preferredHeight = 800;
+    const LONG availableWidth = std::max<LONG>(320, workArea.right - workArea.left);
+    const LONG availableHeight = std::max<LONG>(240, workArea.bottom - workArea.top);
+    cs.cx = std::min(preferredWidth, availableWidth);
+    cs.cy = std::min(preferredHeight, availableHeight);
+    cs.x = workArea.left + (availableWidth - cs.cx) / 2;
+    cs.y = workArea.top + (availableHeight - cs.cy) / 2;
+    cs.style = WS_OVERLAPPEDWINDOW | WS_VISIBLE | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
+    cs.lpszName = L"gfx Virtual Desktop";
+}
 
 void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
     wcex.style |= CS_DBLCLKS;
@@ -116,12 +138,17 @@ void GfxHostWnd::PreRegisterClass(WNDCLASSEX& wcex) {
 }
 
 void GfxHostWnd::OnCreate(HWND hwnd, LPCREATESTRUCT lpcs) {
+	m_canvasHost = std::make_shared<Win32CanvasHost>(hwnd);
+	gfx::ui::EnvBase::SetCanvasHost(m_canvasHost.get());
 
     gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::ShellApp>());
     gfx::ui::EnvBase::RunApp(std::make_unique<MyGfxApp>());
-
-    m_canvasHost = std::make_shared<Win32CanvasHost>(hwnd);
-    gfx::ui::EnvBase::SetCanvasHost(m_canvasHost.get());
+#ifdef GFX_ENABLE_NATSU_DOCK_LAB
+	gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::apps::natsu_dock::NatsuDockApp>());
+#endif
+#ifdef GFX_ENABLE_WIN32_DEMO
+	gfx::ui::EnvBase::RunApp(std::make_unique<gfx::shell::apps::win32_demo::Win32DemoApp>());
+#endif
 }
 
 void GfxHostWnd::OnSize(UINT message, UINT type, SIZE size) {
